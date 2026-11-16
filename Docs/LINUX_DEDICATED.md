@@ -67,7 +67,7 @@ Start the container by running
 
 ```sh
 podman start -ai gardengate
-# or if you already started it
+# or if you already it running
 podman attach gardengate
 ```
 
