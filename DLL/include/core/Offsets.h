@@ -40,6 +40,19 @@ DEFINE_FUNCTION(ClientInactivityTimer, 0x140C00470);
 DEFINE_FUNCTION(GetPlayerName, 0x1403A9170);
 DEFINE_FUNCTION(MessageManagerDispatchMessage, 0x14035AD00);
 
+//--- Engine actions
+DEFINE_INSTANCE(EmptyStr, 0x141C710E0);
+DEFINE_INSTANCE(ServerGameContext, 0x141FC3180);
+DEFINE_FUNCTION(ServerPlayerDisconnect, 0x14075D860);
+DEFINE_FUNCTION(ServerPeerSendMessage, 0x140702010);
+DEFINE_FUNCTION(ServerPeerConnectionForPlayer, 0x140703000);
+DEFINE_FUNCTION(ServerConnectionSendMessage, 0x14064F6A0);
+DEFINE_FUNCTION(ChatMessageFactory, 0x141508040);
+DEFINE_INSTANCE(ChatMessageArena, 0x141E7F750);
+DEFINE_FUNCTION(FbStringSet, 0x14036FFC0);
+DEFINE_FUNCTION(ServerLoadLevelPost, 0x1406F6FD0);
+DEFINE_FUNCTION(RestartLevel, 0x14078EDA0);
+
 DEFINE_PATCH(BackendOnMessage, 0x140B2D2A0, (std::array<std::uint8_t, 1>{ 0xC3 }));
 DEFINE_PATCH(AllowMultipleInstances, 0x1400108B1, (std::array<std::uint8_t, 1>{ 0xEB }));
 DEFINE_PATCH(AllowCommandArgumentsAsOptions, 0x14000D3FA, (std::array<std::uint8_t, 1>{ 0xDE }));
@@ -74,6 +87,17 @@ DEFINE_FUNCTION(ServerLoadLevelMessagePost, 0x1405D85E0);
 DEFINE_FUNCTION(MessageManagerExecuteMessage, 0x1401A1170);
 DEFINE_FUNCTION(getPlatformDataType, 0x1401758D0);
 DEFINE_FUNCTION(getBackendType, 0x140EAA8C0);
+
+//--- Engine actions
+DEFINE_INSTANCE(ServerGameContext, 0x142B65680);
+DEFINE_FUNCTION(ServerPlayerDisconnect, 0x140614B60);
+DEFINE_FUNCTION(ServerPeerSendMessage, 0x140627D40);
+DEFINE_FUNCTION(ServerPeerConnectionForPlayer, 0x140627760);
+DEFINE_FUNCTION(ServerConnectionSendMessage, 0x14064F6A0);
+DEFINE_FUNCTION(ChatMessageFactory, 0x141FCEE70);
+DEFINE_INSTANCE(ChatMessageArena, 0x1429386E0);
+DEFINE_FUNCTION(FbStringSet, 0x1401CE220);
+DEFINE_FUNCTION(RestartLevel, 0x140674180);
 
 DEFINE_PATCH(AllowMultipleInstances, 0x14013A4C6, (std::array<std::uint8_t, 1>{ 0xEB }));
 DEFINE_PATCH(MemFreeBug, 0x140155F01, (std::array<std::uint8_t, 1>{ 0xEB }));
@@ -117,6 +141,14 @@ DEFINE_FUNCTION(ServerLoadLevelPost, 0x140F4D5D0);
 DEFINE_FUNCTION(GameSimulationInit, 0x1403090C0);
 DEFINE_FUNCTION(InitDataPlatform, 0x142216DF0);
 DEFINE_FUNCTION(CreateGameWindow, 0x14058F890);
+
+//--- Engine actions
+DEFINE_INSTANCE(ServerGameContext, 0x1445C3410);
+DEFINE_FUNCTION(ServerPlayerDisconnect, 0x140F57070);
+DEFINE_FUNCTION(BfnStringInit, 0x140306420);
+DEFINE_FUNCTION(ServerPeerConnectionForPlayer, 0x140F48140);
+DEFINE_FUNCTION(ServerPeerSendMessage, 0x140627D40);
+DEFINE_FUNCTION(ServerConnectionOnCreatePlayerMsg, 0x140F4BBE0);
 
 DEFINE_PATCH(NoWindow, 0x14058F8DB, (std::array<std::uint8_t, 3>{ 0x90, 0x90, 0x90 }));
 DEFINE_PATCH(MemFreeBug, 0x140F21C43, (std::array<std::uint8_t, 1>{ 0xEB }));

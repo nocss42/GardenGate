@@ -228,7 +228,7 @@ static void drawLauncherTab(HWND hwnd, float dpiScale)
 
     ImGui::SameLine(0.0f, 40 * dpiScale);
 
-    if (ImGui::Checkbox("GG Console", &g_config.gg_console))
+    if (ImGui::Checkbox("Console", &g_config.gg_console))
     {
         save_config(g_config, Utils::GetConfigPath());
     }
@@ -236,7 +236,7 @@ static void drawLauncherTab(HWND hwnd, float dpiScale)
     ImGui::SameLine(0.0f, 10 * dpiScale);
     ImGui::TextDisabled("(?)");
     if (ImGui::IsItemHovered())
-        ImGui::SetTooltip("Add the -console launch arg to enable the GardenGate console window");
+        ImGui::SetTooltip("Add -console launch arg to enable the console window");
 
     ImGui::Dummy(ImVec2(0, 10 * dpiScale));
     ImGui::SetCursorPosX(centerOffset);
@@ -592,7 +592,7 @@ static void drawMiscTab(HWND hwnd, float dpiScale)
     ImGui::Dummy(ImVec2(0, 30 * dpiScale));
     ImGui::SetWindowFontScale(1.3f);
     ImGui::PushStyleColor(ImGuiCol_Text, g_config.baseColor);
-    Utils::UI::CenteredText("CREDITS", safeWidth);
+    Utils::UI::CenteredText("Credits", safeWidth);
     ImGui::PopStyleColor();
     ImGui::Dummy(ImVec2(0, 15 * dpiScale));
 
@@ -623,7 +623,7 @@ static void drawMiscTab(HWND hwnd, float dpiScale)
 
     ImGui::SetWindowFontScale(1.3f);
     ImGui::PushStyleColor(ImGuiCol_Text, g_config.baseColor);
-    Utils::UI::CenteredText("UI THEME", safeWidth);
+    Utils::UI::CenteredText("UI Theme", safeWidth);
     ImGui::PopStyleColor();
     ImGui::SetWindowFontScale(1.0f);
     ImGui::Dummy(ImVec2(0, 15 * dpiScale));
@@ -741,7 +741,7 @@ static void drawMiscTab(HWND hwnd, float dpiScale)
     ImGui::PopStyleColor();
     ImGui::Dummy(ImVec2(0, 10 * dpiScale));
 
-    if (Utils::UI::CenteredButton("GITHUB REPOSITORY", 220 * dpiScale, dpiScale))
+    if (Utils::UI::CenteredButton("Source Code", 220 * dpiScale, dpiScale))
     {
         ShellExecuteA(hwnd, "open", "https://github.com/nocss42/GardenGate", NULL, NULL, SW_SHOWNORMAL);
     }

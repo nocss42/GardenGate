@@ -45,8 +45,14 @@ FetchContent_Declare(
   GIT_TAG v1.15.1
 )
 
+FetchContent_Declare(
+  nlohmann_json
+  GIT_REPOSITORY https://github.com/nlohmann/json.git
+  GIT_TAG v3.11.2
+)
+
 set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
-FetchContent_MakeAvailable(minhook spdlog)
+FetchContent_MakeAvailable(minhook spdlog nlohmann_json)
 
 add_library(${PROJECT_NAME} SHARED)
 
@@ -95,6 +101,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     ws2_32
     minhook
     spdlog::spdlog
+    nlohmann_json::nlohmann_json
   )
 
 # ============================================================
