@@ -9,6 +9,7 @@
 #include <fstream>
 #include <random>
 #include <queue>
+#include <cstdlib>
 #include <nlohmann/json.hpp>
 
 #include "base/Log.h"
@@ -1309,11 +1310,21 @@ private:
     }
 };
 
+inline std::string GetRconPassword()
+{
+    if (const char* env = std::getenv("GG_RCON_PASSWORD"))
+    {
+        if (*env != '\0')
+            return std::string(env);
+    }
+    return "gardengate";
+}
+
 template<typename TcpSocketT, typename SocketManagerT>
 inline std::unique_ptr<RconServer<TcpSocketT, SocketManagerT>> g_rconServer = nullptr;
 
 template<typename TcpSocketT, typename SocketManagerT>
-inline void InitializeRcon(fb::ISocketManager* socketManager, const std::string& password = "gardengate", int port = 27260, GameVersion gameVersion = GameVersion::GW1)
+inline void InitializeRcon(fb::ISocketManager* socketManager, const std::string& password = GetRconPassword(), int port = 27260, GameVersion gameVersion = GameVersion::GW1)
 {
     if (g_rconServer<TcpSocketT, SocketManagerT>)
         return;
