@@ -45,13 +45,13 @@ struct FrostbitePacket
     uint32_t size = 0;
     uint32_t wordCount = 0;
     std::vector<std::string> words;
-    
+
     bool isFromServer() const { return (header & static_cast<uint32_t>(PacketFlags::FROM_SERVER)) != 0; }
     bool isResponse() const { return (header & static_cast<uint32_t>(PacketFlags::IS_RESPONSE)) != 0; }
     uint32_t sequence() const { return header & static_cast<uint32_t>(PacketFlags::SEQ_MASK); }
-    
+
     std::string command() const { return words.empty() ? "" : words[0]; }
-    std::vector<std::string> args() const { 
+    std::vector<std::string> args() const {
         if (words.size() <= 1) return {};
         return std::vector<std::string>(words.begin() + 1, words.end());
     }
@@ -61,14 +61,14 @@ inline std::vector<uint8_t> encode_word(const std::string& word)
 {
     std::string strWord = word + '\0';
     std::vector<uint8_t> byteWord(strWord.begin(), strWord.end());
-    
+
     const int maxWordBytes = 0xFFFF;
     if (byteWord.size() > maxWordBytes)
     {
         byteWord.resize(maxWordBytes);
         byteWord.back() = 0;
     }
-    
+
     std::vector<uint8_t> result(4 + byteWord.size());
     uint32_t wordLen = static_cast<uint32_t>(byteWord.size() - 1);
     *reinterpret_cast<uint32_t*>(result.data()) = wordLen;
@@ -81,59 +81,59 @@ inline std::vector<uint8_t> encode_packet(uint32_t sequence, bool fromServer, bo
     uint32_t header = (sequence & 0x3FFFFFFF);
     if (fromServer) header |= 0x80000000;
     if (isResponse) header |= 0x40000000;
-    
+
     std::vector<uint8_t> encodedWords;
     for (const auto& word : words)
     {
         auto ew = encode_word(word);
         encodedWords.insert(encodedWords.end(), ew.begin(), ew.end());
     }
-    
+
     uint32_t packetSize = 12 + static_cast<uint32_t>(encodedWords.size());
     uint32_t wordCount = static_cast<uint32_t>(words.size());
-    
+
     std::vector<uint8_t> packet(packetSize);
     *reinterpret_cast<uint32_t*>(packet.data()) = header;
     *reinterpret_cast<uint32_t*>(packet.data() + 4) = packetSize;
     *reinterpret_cast<uint32_t*>(packet.data() + 8) = wordCount;
     std::memcpy(packet.data() + 12, encodedWords.data(), encodedWords.size());
-    
+
     return packet;
 }
 
 inline bool decode_packet(const uint8_t* data, size_t len, FrostbitePacket& outPacket)
 {
     if (len < 12) return false;
-    
+
     outPacket.header = *reinterpret_cast<const uint32_t*>(data);
     outPacket.size = *reinterpret_cast<const uint32_t*>(data + 4);
     outPacket.wordCount = *reinterpret_cast<const uint32_t*>(data + 8);
-    
+
     if (outPacket.size < 12 || outPacket.size > len) return false;
     if (outPacket.size > 4096) return false;
-    
+
     const uint8_t* wordsData = data + 12;
     size_t wordsLen = outPacket.size - 12;
     size_t offset = 0;
-    
+
     outPacket.words.clear();
     outPacket.words.reserve(outPacket.wordCount);
-    
+
     for (uint32_t i = 0; i < outPacket.wordCount; ++i)
     {
         if (offset + 4 > wordsLen) return false;
-        
+
         uint32_t wordLen = *reinterpret_cast<const uint32_t*>(wordsData + offset);
         offset += 4;
-        
+
         if (offset + wordLen + 1 > wordsLen) return false;
-        
+
         std::string word(reinterpret_cast<const char*>(wordsData + offset), wordLen);
         outPacket.words.push_back(word);
-        
+
         offset += wordLen + 1;
     }
-    
+
     return true;
 }
 
@@ -164,11 +164,11 @@ class BanManager
 {
 public:
     BanManager(const std::string& filename = "bans.json") : m_filename(filename) { load(); }
-    
+
     bool isBanned(const std::string& name, const std::string& machineId = "") const
     {
         std::lock_guard<std::mutex> lock(m_mutex);
-        
+
         if (!machineId.empty())
         {
             for (const auto& ban : m_entries)
@@ -177,7 +177,7 @@ public:
                     return true;
             }
         }
-        
+
         for (const auto& ban : m_entries)
         {
             if (ban.machineId.empty() && ban.components.empty())
@@ -189,7 +189,7 @@ public:
                 }
             }
         }
-        
+
         return false;
     }
 
@@ -207,17 +207,17 @@ public:
         }
         return "Banned from server";
     }
-    
+
     void addBan(const std::string& name, const std::string& machineId, const std::string& reason)
     {
         std::lock_guard<std::mutex> lock(m_mutex);
-        
+
         for (auto& ban : m_entries)
         {
             bool hasName = false;
             for (const auto& n : ban.names)
                 if (n == name) { hasName = true; break; }
-            
+
             if (hasName)
             {
                 if (machineId.empty() || ban.machineId.empty())
@@ -225,7 +225,7 @@ public:
                 return;
             }
         }
-        
+
         BanEntry ban;
         ban.id = generateId();
         ban.names.push_back(name);
@@ -234,11 +234,11 @@ public:
         m_entries.push_back(ban);
         save();
     }
-    
+
     void removeBan(const std::string& name)
     {
         std::lock_guard<std::mutex> lock(m_mutex);
-        
+
         for (auto it = m_entries.begin(); it != m_entries.end(); ++it)
         {
             for (const auto& n : it->names)
@@ -284,14 +284,14 @@ public:
         m_entries.clear();
         save();
     }
-    
+
     const std::vector<BanEntry>& getBans() const { return m_entries; }
-    
+
 private:
     std::string m_filename;
     std::vector<BanEntry> m_entries;
     mutable std::mutex m_mutex;
-    
+
     static std::string generateId()
     {
         static std::mt19937 rng(std::random_device{}());
@@ -302,22 +302,22 @@ private:
             id += hex[rng() % 16];
         return id;
     }
-    
+
     void load()
     {
         std::ifstream input(m_filename);
         if (!input.is_open()) return;
-        
+
         nlohmann::json json;
         input >> json;
-        
+
         for (const auto& entry : json)
         {
             BanEntry ban;
             ban.id = entry.value("Id", generateId());
             ban.machineId = entry.value("MachineId", "");
             ban.reason = entry.value("BanReason", "");
-            
+
             if (entry.contains("Names") && entry["Names"].is_array())
             {
                 for (const auto& n : entry["Names"])
@@ -330,18 +330,18 @@ private:
                 if (!name.empty())
                     ban.names.push_back(name);
             }
-            
+
             if (entry.contains("Components") && entry["Components"].is_array())
             {
                 for (const auto& c : entry["Components"])
                     if (c.is_string())
                         ban.components.push_back(c.get<std::string>());
             }
-            
+
             m_entries.push_back(ban);
         }
     }
-    
+
     void save() const
     {
         nlohmann::json j = nlohmann::json::array();
@@ -355,7 +355,7 @@ private:
             entry["Components"] = ban.components;
             j.push_back(entry);
         }
-        
+
         std::ofstream file(m_filename);
         if (file.is_open())
             file << j.dump(4);
@@ -550,7 +550,7 @@ template<typename TcpSocketT, typename SocketManagerT>
 class RconServer
 {
 public:
-    RconServer(const std::string& password, int port = 4711, GameVersion gameVersion = GameVersion::GW1)
+    RconServer(const std::string& password, int port = 27260, GameVersion gameVersion = GameVersion::GW1)
         : m_password(password)
         , m_port(port)
         , m_gameVersion(gameVersion)
@@ -559,7 +559,7 @@ public:
         , m_mapRotationManager("maplist.json")
         , m_globalSequence(1)
     {}
-    
+
     void setGameVersion(GameVersion version) { m_gameVersion = version; }
     GameVersion getGameVersion() const { return m_gameVersion; }
 
@@ -579,23 +579,23 @@ public:
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
         m_commands[name] = { handler, help };
     }
-    
+
     void registerPlayer(const PlayerInfo& player)
     {
         std::lock_guard<std::mutex> lock(m_playerMutex);
         m_players[player.name] = player;
-        
+
         broadcastEvent("player.onJoin", { player.name, std::to_string(player.teamId), std::to_string(player.playerId) });
     }
-    
+
     void unregisterPlayer(const std::string& name)
     {
         std::lock_guard<std::mutex> lock(m_playerMutex);
         m_players.erase(name);
-        
+
         broadcastEvent("player.onLeave", { name });
     }
-    
+
     void updatePlayer(const PlayerInfo& player)
     {
         std::lock_guard<std::mutex> lock(m_playerMutex);
@@ -603,14 +603,14 @@ public:
         if (it != m_players.end())
             it->second = player;
     }
-    
+
     void broadcastChat(const std::string& speaker, const std::string& message, int teamId = -1)
     {
         std::vector<std::string> args = { speaker, message };
         if (teamId >= 0) args.push_back(std::to_string(teamId));
         broadcastEvent("player.onChat", args);
     }
-    
+
     std::vector<PlayerInfo> getPlayers() const
     {
         std::lock_guard<std::mutex> lock(m_playerMutex);
@@ -620,20 +620,20 @@ public:
             result.push_back(info);
         return result;
     }
-    
+
     BanManager& getBanManager() { return m_banManager; }
     const BanManager& getBanManager() const { return m_banManager; }
 
     MapRotationManager& getMapRotationManager() { return m_mapRotationManager; }
     const MapRotationManager& getMapRotationManager() const { return m_mapRotationManager; }
-    
+
     bool start(SocketManagerT* socketManager)
     {
         if (m_running) return true;
 
         m_socketManager = socketManager;
         m_listener = m_socketManager->ListenTcp(("0.0.0.0:" + std::to_string(m_port)).c_str(), false);
-        
+
         if (!m_listener)
         {
             GG_LOG(GG::LogLevel::Error, "RCON: Failed to start server on port %d", m_port);
@@ -645,7 +645,7 @@ public:
         GG_LOG(GG::LogLevel::Info, "RCON: Frostbite server started on port %d", m_port);
         return true;
     }
-    
+
     void stop()
     {
         if (!m_running) return;
@@ -656,17 +656,17 @@ public:
             m_listener->Close();
             m_listener = nullptr;
         }
-        
+
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
         for (auto& [socket, state] : m_clients)
         {
             socket->Close();
         }
         m_clients.clear();
-        
+
         GG_LOG(GG::LogLevel::Info, "RCON: Server stopped");
     }
-    
+
     void pulse()
     {
         if (!m_running || !m_listener) return;
@@ -694,7 +694,7 @@ public:
                     buffer.resize(received);
                     processReceivedData(socket, state, buffer);
                 }
-                
+
                 while (!state.sendQueue.empty())
                 {
                     auto& packet = state.sendQueue.front();
@@ -730,7 +730,7 @@ private:
         CommandHandler handler;
         std::string help;
     };
-    
+
     std::string m_password;
     int m_port;
     GameVersion m_gameVersion;
@@ -752,7 +752,7 @@ private:
     {
         register_command("login.plainText", [this](const std::vector<std::string>& args, ClientState& state) -> std::vector<std::string> {
             if (args.empty()) return {"login.plainText", "failed", "missing password"};
-            
+
             if (args[0] == m_password)
             {
                 state.authenticated = true;
@@ -766,7 +766,7 @@ private:
                 return {"login.plainText", "failed", "invalid password"};
             }
         }, "Authenticate with plain text password");
-        
+
         register_command("login.hashed", [this](const std::vector<std::string>& args, ClientState& state) -> std::vector<std::string> {
             // Frostbite handshake: the first request carries no arguments and
             // asks the server for a salt; the client then sends MD5(salt || password).
@@ -804,12 +804,12 @@ private:
                 return {"login.hashed", "failed", "invalid password"};
             }
         }, "Authenticate with MD5 hashed password");
-        
+
         register_command("logout", [this](const std::vector<std::string>&, ClientState& state) -> std::vector<std::string> {
             state.authenticated = false;
             return {"logout", "ok"};
         }, "Logout");
-        
+
         register_command("procon.login.username", [this](const std::vector<std::string>&, ClientState&) -> std::vector<std::string> {
             // Tell PRoCon this is a direct game connection, not a PRoCon layer,
             // so it continues with the normal Frostbite hashed login.
@@ -826,7 +826,7 @@ private:
             }
             return {"version", gameType, "1.0", "Frostbite"};
         }, "Get server version");
-        
+
         register_command("help", [this](const std::vector<std::string>&, ClientState&) -> std::vector<std::string> {
             std::vector<std::string> result = {"help"};
             std::lock_guard<std::recursive_mutex> lock(this->m_mutex);
@@ -846,16 +846,16 @@ private:
             }
             return result;
         }, "List commands (PRoCon alias)");
-        
+
         register_command("serverInfo", [this](const std::vector<std::string>&, ClientState&) -> std::vector<std::string> {
             auto players = this->getPlayers();
             return {"serverInfo", "GardenGate Server", std::to_string(players.size()), "64", "Unknown", "0", "0"};
         }, "Get server info");
-        
+
         register_command("admin.listPlayers", [this](const std::vector<std::string>& args, ClientState&) -> std::vector<std::string> {
             auto players = this->getPlayers();
             std::vector<std::string> result = {"admin.listPlayers"};
-            
+
             for (const auto& p : players)
             {
                 result.push_back(p.name);
@@ -868,13 +868,13 @@ private:
             }
             return result;
         }, "List players");
-        
+
         register_command("admin.kickPlayer", [this](const std::vector<std::string>& args, ClientState&) -> std::vector<std::string> {
             if (args.empty()) return {"admin.kickPlayer", "failed", "missing player name"};
-            
+
             std::string playerName = args[0];
             std::string reason = args.size() > 1 ? args[1] : "Kicked by admin";
-            
+
             // Find and kick player (requires game hook)
             auto players = this->getPlayers();
             bool found = false;
@@ -882,7 +882,7 @@ private:
             {
                 if (p.name == playerName) { found = true; break; }
             }
-            
+
             if (found)
             {
                 Actions::EngineAction action;
@@ -897,10 +897,10 @@ private:
             }
             return {"admin.kickPlayer", "failed", "player not found"};
         }, "Kick a player");
-        
+
         register_command("admin.say", [this](const std::vector<std::string>& args, ClientState&) -> std::vector<std::string> {
             if (args.size() < 2) return {"admin.say", "failed", "usage: admin.say <message> [all|team|squad|player] [target]"};
-            
+
             std::string message = args[0];
             std::string scope = args.size() > 1 ? args[1] : "all";
             std::string target = args.size() > 2 ? args[2] : "";
@@ -922,7 +922,7 @@ private:
 
             return {"admin.say", "ok"};
         }, "Send admin message");
-        
+
         register_command("banList.add", [this](const std::vector<std::string>& args, ClientState&) -> std::vector<std::string> {
             if (args.size() < 2) return {"banList.add", "failed", "usage: banList.add <idType> <id> <perm|rounds|seconds> [length] [reason]"};
 
@@ -980,7 +980,7 @@ private:
 
             return {"banList.add", "ok"};
         }, "Ban a player");
-        
+
         register_command("banList.remove", [this](const std::vector<std::string>& args, ClientState&) -> std::vector<std::string> {
             if (args.empty()) return {"banList.remove", "failed", "missing ban id"};
 
@@ -994,7 +994,7 @@ private:
             this->getBanManager().clearBans();
             return {"banList.clear", "ok"};
         }, "Clear the ban list");
-        
+
         register_command("banList.list", [this](const std::vector<std::string>& args, ClientState&) -> std::vector<std::string> {
             size_t start = 0;
             if (!args.empty())
@@ -1018,12 +1018,12 @@ private:
             }
             return result;
         }, "List bans");
-        
+
         register_command("banList.save", [this](const std::vector<std::string>&, ClientState&) -> std::vector<std::string> {
             // BanManager auto-saves
             return {"banList.save", "ok"};
         }, "Save ban list");
-        
+
         // PRoCon parses mapList.list as groups of five words:
         //   index, mapFileName, gameMode, rounds, totalRounds
         register_command("mapList.list", [this](const std::vector<std::string>&, ClientState&) -> std::vector<std::string> {
@@ -1134,13 +1134,13 @@ private:
             const auto& mgr = this->getMapRotationManager();
             return {"mapList.getMapIndices", std::to_string(mgr.getCurrentIndex()), std::to_string(mgr.getNextIndex())};
         }, "Get current and next map indices");
-        
+
 
         register_command("eventsEnabled", [this](const std::vector<std::string>& args, ClientState&) -> std::vector<std::string> {
             // Events are always enabled in our implementation
             return {"eventsEnabled", "true"};
         }, "Enable/disable events");
-        
+
         auto runNextRound = [this](const std::vector<std::string>&, ClientState&) -> std::vector<std::string> {
             auto selection = this->getMapRotationManager().consumeNext();
             if (selection.found)
@@ -1167,23 +1167,23 @@ private:
 
         // The UI uses this as an alias for "run the next map".
         register_command("admin.endRound", runNextRound, "End current round");
-        
+
         register_command("admin.shutDown", [this](const std::vector<std::string>&, ClientState&) -> std::vector<std::string> {
             return {"admin.shutDown", "ok"};
         }, "Shutdown server");
     }
-    
+
     static std::string md5Hash(const std::string& input)
     {
         // Frostbite clients (including PRoCon) send the hash as uppercase hex.
         return GG::MD5::HashHex(input, true);
     }
-    
+
     uint32_t nextSequence()
     {
         return m_globalSequence++;
     }
-    
+
     void queueResponse(TcpSocketT* socket, ClientState& state, uint32_t requestSeq, const std::vector<std::string>& responseWords)
     {
         // Command handlers return [ command, "ok" | "failed", ...fields... ].
@@ -1216,12 +1216,12 @@ private:
         auto packet = encode_packet(requestSeq, false, true, words);
         state.sendQueue.push(std::move(packet));
     }
-    
+
     void broadcastEvent(const std::string& eventName, const std::vector<std::string>& args)
     {
         std::vector<std::string> words = { eventName };
         words.insert(words.end(), args.begin(), args.end());
-        
+
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
         for (auto& [socket, state] : m_clients)
         {
@@ -1233,21 +1233,21 @@ private:
             }
         }
     }
-    
+
     void processReceivedData(TcpSocketT* socket, ClientState& state, const std::vector<uint8_t>& data)
     {
         static std::unordered_map<TcpSocketT*, std::vector<uint8_t>> buffers;
-        
+
         auto& buffer = buffers[socket];
         buffer.insert(buffer.end(), data.begin(), data.end());
-        
+
         while (buffer.size() >= 12)
         {
             uint32_t packetSize = *reinterpret_cast<const uint32_t*>(buffer.data() + 4);
-            
+
             if (packetSize < 12 || packetSize > buffer.size())
                 break;
-            
+
             FrostbitePacket packet;
             if (!decode_packet(buffer.data(), packetSize, packet))
             {
@@ -1255,27 +1255,27 @@ private:
                 buffer.erase(buffer.begin(), buffer.begin() + 1);
                 continue;
             }
-            
+
             handlePacket(socket, state, packet);
-            
+
             buffer.erase(buffer.begin(), buffer.begin() + packetSize);
         }
-        
+
         if (buffer.empty())
             buffers.erase(socket);
     }
-    
+
     void handlePacket(TcpSocketT* socket, ClientState& state, const FrostbitePacket& packet)
     {
         if (packet.words.empty()) return;
-        
+
         std::string cmd = packet.command();
         auto args = packet.args();
         uint32_t seq = packet.sequence();
-        
-        GG_LOG(GG::LogLevel::Debug, "RCON: Received command: %s (seq=%u, fromServer=%d, isResponse=%d)", 
+
+        GG_LOG(GG::LogLevel::Debug, "RCON: Received command: %s (seq=%u, fromServer=%d, isResponse=%d)",
                cmd.c_str(), seq, packet.isFromServer(), packet.isResponse());
-        
+
         // serverInfo/version/help are public in the Frostbite protocol; PRoCon
         // queries serverInfo during discovery, before it logs in.
         if (cmd != "login.plainText" && cmd != "login.hashed" && cmd != "version" &&
@@ -1287,7 +1287,7 @@ private:
                 return;
             }
         }
-        
+
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
         auto it = m_commands.find(cmd);
         if (it != m_commands.end())
@@ -1313,7 +1313,7 @@ template<typename TcpSocketT, typename SocketManagerT>
 inline std::unique_ptr<RconServer<TcpSocketT, SocketManagerT>> g_rconServer = nullptr;
 
 template<typename TcpSocketT, typename SocketManagerT>
-inline void InitializeRcon(fb::ISocketManager* socketManager, const std::string& password = "gardengate", int port = 4711, GameVersion gameVersion = GameVersion::GW1)
+inline void InitializeRcon(fb::ISocketManager* socketManager, const std::string& password = "gardengate", int port = 27260, GameVersion gameVersion = GameVersion::GW1)
 {
     if (g_rconServer<TcpSocketT, SocketManagerT>)
         return;

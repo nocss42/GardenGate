@@ -263,7 +263,7 @@ __int64 ServerStart(intptr_t inst, ServerSpawnInfo& info, ServerSpawnOverrides* 
         static bool rconInitialized = false;
         if (!rconInitialized)
         {
-            GG::RCON::InitializeRcon<fb::ITcpSocket, fb::SocketManager>(g_game->getSocketManager(), "gardengate", 4711, static_cast<GG::RCON::GameVersion>(g_game->getVersion()));
+            GG::RCON::InitializeRcon<fb::ITcpSocket, fb::SocketManager>(g_game->getSocketManager(), "gardengate", 27260, static_cast<GG::RCON::GameVersion>(g_game->getVersion()));
             rconInitialized = true;
         }
     }
@@ -695,7 +695,7 @@ intptr_t ServerStart(intptr_t inst, ServerSpawnInfo& info, ServerSpawnOverrides*
     static bool rconInitialized = false;
     if (!rconInitialized)
     {
-        GG::RCON::InitializeRcon<fb::ITcpSocket, fb::SocketManager>(g_game->getSocketManager(), "gardengate", 4711, static_cast<GG::RCON::GameVersion>(g_game->getVersion()));
+        GG::RCON::InitializeRcon<fb::ITcpSocket, fb::SocketManager>(g_game->getSocketManager(), "gardengate", 27260, static_cast<GG::RCON::GameVersion>(g_game->getVersion()));
         rconInitialized = true;
     }
 
@@ -1118,7 +1118,7 @@ intptr_t ServerStart(intptr_t inst, ServerSpawnInfo& info, ServerSpawnOverrides*
         static bool rconInitialized = false;
         if (!rconInitialized)
         {
-            GG::RCON::InitializeRcon<fb::gw3::ITcpSocket, fb::gw3::SocketManager>(g_game->getSocketManager(), "gardengate", 4711, static_cast<GG::RCON::GameVersion>(g_game->getVersion()));
+            GG::RCON::InitializeRcon<fb::gw3::ITcpSocket, fb::gw3::SocketManager>(g_game->getSocketManager(), "gardengate", 27260, static_cast<GG::RCON::GameVersion>(g_game->getVersion()));
             rconInitialized = true;
         }
     }

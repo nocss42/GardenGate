@@ -57,6 +57,8 @@ podman run --replace -it \
   -p 25200:25200/udp \
   -p 27200:27200/tcp \
   -p 27200:27200/udp \
+  -p 27260:27260/tcp \
+  -p 27260:27260/udp \
   --security-opt seccomp=unconfined \
   gardengate:latest
 ```
