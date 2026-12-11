@@ -86,6 +86,7 @@ void Initialize()
         ApplyPatch(offsets::gw2::patch_SkipStreamInstallInstallation);
         ApplyPatch(offsets::gw2::patch_MemFreeBug);
         ApplyPatch(offsets::gw2::patch_InfiniteConsumables);
+        ApplyPatch(offsets::gw2::patch_InfiniteConsumablesOwned);
     }
     else if (CheckGameId(offsets::gw3::g_AppId, "PvZGW3"))
     {

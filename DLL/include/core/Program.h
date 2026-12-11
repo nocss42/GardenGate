@@ -5,6 +5,8 @@
 
 #include "base/Log.h"
 #include "base/Platform.h"
+#include "core/RconServer.h"
+#include "sdk/SocketManager.h"
 
 class Program
 {
@@ -20,6 +22,8 @@ public:
 
     void uninitialize()
     {
+        GG::RCON::ShutdownRcon<fb::ITcpSocket, fb::SocketManager>();
+        GG::RCON::ShutdownRcon<fb::gw3::ITcpSocket, fb::gw3::SocketManager>();
         GG::Log::shutdown();
         if (GG::Log::detail::g_console_allocated)
             FreeConsole();
@@ -34,6 +38,9 @@ public:
                 GG_LOG(GG::LogLevel::Info, "F12 pressed, stopping program");
                 m_running.store(false);
             }
+
+            GG::RCON::PulseRcon<fb::ITcpSocket, fb::SocketManager>();
+            GG::RCON::PulseRcon<fb::gw3::ITcpSocket, fb::gw3::SocketManager>();
 
             ::Sleep(1);
         }

@@ -181,6 +181,12 @@ enum SecureReason : int32_t
 {
     const auto msg = secure_reason_message(reason);
 
+    if (reason == SecureReason_Banned)
+    {
+        ::MessageBoxA(nullptr, msg.data(), "Banned", MB_ICONERROR | MB_SYSTEMMODAL | MB_OK | MB_SETFOREGROUND);
+        return true;
+    }
+
     int r = ::MessageBoxA(nullptr, msg.data(), "Disconnected", MB_ICONWARNING | MB_SYSTEMMODAL | MB_RETRYCANCEL | MB_SETFOREGROUND);
 
     return r == IDRETRY;

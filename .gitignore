@@ -322,4 +322,8 @@ DLL/build/
 Launcher/build/
 Launcher/build/config.json
 
+# depotdownloader
+.DepotDownloader*
+depot.config*
+
 Container/auth.toml

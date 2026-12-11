@@ -26,8 +26,8 @@ public:
     void initialize(GameVersion version)
     {
         m_version = version;
-        m_socketManager = (version == GameVersion::GW3) ? static_cast<fb::ISocketManager*>(new fb::gw3::SocketManager())
-                                                        : static_cast<fb::ISocketManager*>(new fb::SocketManager());
+        m_socketManager = (version == GameVersion::GW3) ? reinterpret_cast<fb::ISocketManager*>(new fb::gw3::SocketManager())
+                                                        : reinterpret_cast<fb::ISocketManager*>(new fb::SocketManager());
     }
 
     void uninitialize();
@@ -53,6 +53,7 @@ public:
     {
         return m_joining;
     }
+    GameVersion getVersion() const { return m_version; }
     void setJoining(bool joining)
     {
         m_joining = joining;

@@ -9,8 +9,6 @@ def main() -> None:
 
     for dll in ('dinput8', 'winmm'):
         for exe in (
-            'PVZ.Main_Win64_Retail.exe',
-            'GW2.Main_Win64_Retail.exe',
             'PVZBattleforNeighborville.exe',
         ):
             util.regedit_add(
@@ -23,8 +21,8 @@ def main() -> None:
     # Replace the Steam launch command with the GardenGate launcher itself.
     # WARNING
     # DO NOT NOP AND LAUNCH THE LAUNCHER LIKE SO IT'LL CAUSE BREAKAGE (any sort of steam2ea connection causing crashes)
-    #util.set_environment('PROTON_REMOTE_DEBUG_CMD', os.path.abspath('GardenGate/GardenGate_Launcher.exe'), )
-    #util.replace_command('steam2ea', 'placeholder') # block steam
+    # util.set_environment('PROTON_REMOTE_DEBUG_CMD', os.path.abspath('GardenGate/GardenGate_Launcher.exe'), )
+    # util.replace_command('steam2ea', 'placeholder') # block steam
 
     launcher = os.path.join(
         util.get_game_install_path(), 'GardenGate', 'GardenGate_Launcher.exe'

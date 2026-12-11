@@ -57,6 +57,8 @@ podman run --replace -it \
   -p 25200:25200/udp \
   -p 27200:27200/tcp \
   -p 27200:27200/udp \
+  -p 27260:27260/tcp \
+  -p 27260:27260/udp \
   --security-opt seccomp=unconfined \
   gardengate:latest
 ```
@@ -67,7 +69,7 @@ Start the container by running
 
 ```sh
 podman start -ai gardengate
-# or if you already started it
+# or if you've already started it
 podman attach gardengate
 ```
 
@@ -130,7 +132,7 @@ wlheadless-run -c cage -- maxima-cli launch \
   --game-args=-server plants-vs-zombies-garden-warfare-2
 ```
 
-### Installing mods (Required for gw2)
+### Installing mods
 
 Get a VPS with RDP setup or use waypipe (Frosty CLI is still way too WIP to be of use)
 
