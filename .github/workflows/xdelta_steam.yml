@@ -30,7 +30,6 @@ jobs:
               __Installer/Cleanup.dat
               __Installer/Cleanup.exe
               __Installer/installerdata.xml
-              __Installer/InstallLog.txt
               __Installer/Touchup.dat
               __Installer/Touchup.exe
               Core/Activation.dll
