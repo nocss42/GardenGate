@@ -15,7 +15,7 @@ jobs:
           - game: gw2
             app: "1922560"
             depot: "1922561"
-            # 30 January 2023 - last pre-EA Anti-Cheat build.
+            # last pre-EA Anti-Cheat build
             manifest: "1834936562524948353"
             files: |
               GW2.Main_Win64_Retail.exe
@@ -23,6 +23,7 @@ jobs:
           - game: bfn
             app: "1262240"
             depot: "1262241"
+            # last pre-EA Anti-Cheat build
             manifest: "4324290894245910560"
             files: |
               PVZBattleforNeighborville.exe
