@@ -1,7 +1,6 @@
 name: Clang Format
 
 on:
-  push:
   pull_request:
   workflow_dispatch:
 
@@ -11,7 +10,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           persist-credentials: true
 

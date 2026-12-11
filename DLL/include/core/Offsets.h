@@ -6,18 +6,18 @@
 
 #include "core/Util.h"
 
-#define DEFINE_INSTANCE(name, addr)                                            \
-  inline constexpr std::uintptr_t g_##name = (addr)
-#define DEFINE_FUNCTION(name, addr)                                            \
-  inline constexpr std::uintptr_t fn_##name = (addr)
-#define DEFINE_PATCH(name, addr, data)                                         \
-  inline constexpr auto patch_##name =                                         \
-      Patch<std::tuple_size_v<decltype(data)>> {                               \
-    (addr), (data)                                                             \
-  }
+#define DEFINE_INSTANCE(name, addr) inline constexpr std::uintptr_t g_##name = (addr)
+#define DEFINE_FUNCTION(name, addr) inline constexpr std::uintptr_t fn_##name = (addr)
+#define DEFINE_PATCH(name, addr, data)                                                                                                     \
+    inline constexpr auto patch_##name = Patch<std::tuple_size_v<decltype(data)>>                                                          \
+    {                                                                                                                                      \
+        (addr), (data)                                                                                                                     \
+    }
 
-namespace offsets {
-namespace gw1 {
+namespace offsets
+{
+namespace gw1
+{
 //--- PvZ: GW1
 DEFINE_INSTANCE(AppId, 0x141578300);
 DEFINE_INSTANCE(SettingsManager, 0x141EAC0B0);
@@ -53,21 +53,16 @@ DEFINE_FUNCTION(FbStringSet, 0x14036FFC0);
 DEFINE_FUNCTION(ServerLoadLevelPost, 0x1406F6FD0);
 DEFINE_FUNCTION(RestartLevel, 0x14078EDA0);
 
-DEFINE_PATCH(BackendOnMessage, 0x140B2D2A0,
-             (std::array<std::uint8_t, 1>{0xC3}));
-DEFINE_PATCH(AllowMultipleInstances, 0x1400108B1,
-             (std::array<std::uint8_t, 1>{0xEB}));
-DEFINE_PATCH(AllowCommandArgumentsAsOptions, 0x14000D3FA,
-             (std::array<std::uint8_t, 1>{0xDE}));
-DEFINE_PATCH(DisableTutorials, 0x140B4142A,
-             (std::array<std::uint8_t, 5>{0x90, 0x90, 0x90, 0x90, 0x90}));
-DEFINE_PATCH(FixAvailableConsumables, 0x140B3F69D,
-             (std::array<std::uint8_t, 1>{0xC9}));
-DEFINE_PATCH(FixHolidayConsumables, 0x140B3F615,
-             (std::array<std::uint8_t, 6>{0x90, 0x90, 0x90, 0x90, 0x90, 0x90}));
+DEFINE_PATCH(BackendOnMessage, 0x140B2D2A0, (std::array<std::uint8_t, 1>{ 0xC3 }));
+DEFINE_PATCH(AllowMultipleInstances, 0x1400108B1, (std::array<std::uint8_t, 1>{ 0xEB }));
+DEFINE_PATCH(AllowCommandArgumentsAsOptions, 0x14000D3FA, (std::array<std::uint8_t, 1>{ 0xDE }));
+DEFINE_PATCH(DisableTutorials, 0x140B4142A, (std::array<std::uint8_t, 5>{ 0x90, 0x90, 0x90, 0x90, 0x90 }));
+DEFINE_PATCH(FixAvailableConsumables, 0x140B3F69D, (std::array<std::uint8_t, 1>{ 0xC9 }));
+DEFINE_PATCH(FixHolidayConsumables, 0x140B3F615, (std::array<std::uint8_t, 6>{ 0x90, 0x90, 0x90, 0x90, 0x90, 0x90 }));
 } // namespace gw1
 
-namespace gw2 {
+namespace gw2
+{
 //--- PvZ: GW2
 DEFINE_INSTANCE(AppId, 0x1421A0A28);
 DEFINE_INSTANCE(EmptyStr, 0x14294ED54);
@@ -108,22 +103,17 @@ DEFINE_INSTANCE(ChatMessageArena, 0x1429386E0);
 DEFINE_FUNCTION(FbStringSet, 0x1401CE220);
 DEFINE_FUNCTION(RestartLevel, 0x140674180);
 
-DEFINE_PATCH(AllowMultipleInstances, 0x14013A4C6,
-             (std::array<std::uint8_t, 1>{0xEB}));
-DEFINE_PATCH(MemFreeBug, 0x140155F01, (std::array<std::uint8_t, 1>{0xEB}));
-DEFINE_PATCH(SkipStreamInstallInstallation, 0x14012CE0C,
-             (std::array<std::uint8_t, 3>{0x90, 0x90, 0x90}));
-DEFINE_PATCH(AllowCommandArgumentsAsOptions, 0x1401328DA,
-             (std::array<std::uint8_t, 1>{0xE6}));
-DEFINE_PATCH(PlayerNameFormatting, 0x1422DC782,
-             (std::array<std::uint8_t, 3>{0x00, 0x00, 0x00}));
-DEFINE_PATCH(InfiniteConsumables, 0x140D8EF58,
-             (std::array<std::uint8_t, 3>{0x6A, 0x41, 0x5A}));
-DEFINE_PATCH(InfiniteConsumablesOwned, 0x140D8E447,
-             (std::array<std::uint8_t, 3>{0x6A, 0x41, 0x5B}));
+DEFINE_PATCH(AllowMultipleInstances, 0x14013A4C6, (std::array<std::uint8_t, 1>{ 0xEB }));
+DEFINE_PATCH(MemFreeBug, 0x140155F01, (std::array<std::uint8_t, 1>{ 0xEB }));
+DEFINE_PATCH(SkipStreamInstallInstallation, 0x14012CE0C, (std::array<std::uint8_t, 3>{ 0x90, 0x90, 0x90 }));
+DEFINE_PATCH(AllowCommandArgumentsAsOptions, 0x1401328DA, (std::array<std::uint8_t, 1>{ 0xE6 }));
+DEFINE_PATCH(PlayerNameFormatting, 0x1422DC782, (std::array<std::uint8_t, 3>{ 0x00, 0x00, 0x00 }));
+DEFINE_PATCH(InfiniteConsumables, 0x140D8EF58, (std::array<std::uint8_t, 3>{ 0x6A, 0x41, 0x5A }));
+DEFINE_PATCH(InfiniteConsumablesOwned, 0x140D8E447, (std::array<std::uint8_t, 3>{ 0x6A, 0x41, 0x5B }));
 } // namespace gw2
 
-namespace gw3 {
+namespace gw3
+{
 //--- PvZ: BFN
 DEFINE_INSTANCE(AppId, 0x14321EB58);
 DEFINE_INSTANCE(SettingsManager, 0x14421BFD0);
@@ -165,29 +155,26 @@ DEFINE_FUNCTION(ServerPeerConnectionForPlayer, 0x140F48140);
 DEFINE_FUNCTION(ServerPeerSendMessage, 0x140627D40);
 DEFINE_FUNCTION(ServerConnectionOnCreatePlayerMsg, 0x140F4BBE0);
 
-DEFINE_PATCH(NoWindow, 0x14058F8DB,
-             (std::array<std::uint8_t, 3>{0x90, 0x90, 0x90}));
-DEFINE_PATCH(MemFreeBug, 0x140F21C43, (std::array<std::uint8_t, 1>{0xEB}));
-DEFINE_PATCH(MultipleInstances, 0x142219D26,
-             (std::array<std::uint8_t, 1>{0xEB}));
+DEFINE_PATCH(NoWindow, 0x14058F8DB, (std::array<std::uint8_t, 3>{ 0x90, 0x90, 0x90 }));
+DEFINE_PATCH(MemFreeBug, 0x140F21C43, (std::array<std::uint8_t, 1>{ 0xEB }));
+DEFINE_PATCH(MultipleInstances, 0x142219D26, (std::array<std::uint8_t, 1>{ 0xEB }));
 
-DEFINE_PATCH(AllowCommandArgumentsAsOptions, 0x142218419,
-             (std::array<std::uint8_t, 1>{0xA7}));
-DEFINE_PATCH(IgnoreEasyAntiCheat, 0x1417fd2d8,
-             (std::array<std::uint8_t, 1>{0xEB}));
-DEFINE_PATCH(OfflineFix, 0x1415704D0,
-             (std::array<std::uint8_t, 3>{0xB0, 0x01, 0xC3}));
-DEFINE_PATCH(Killswitches, 0x1417288A9,
-             (std::array<std::uint8_t, 3>{0xE9, 0xBA, 0x00}));
-DEFINE_PATCH(UnlockAwards, 0x141E9BD70,
-             (std::array<std::uint8_t, 4>{0x48, 0x31, 0xC0, 0xC3}));
+DEFINE_PATCH(AllowCommandArgumentsAsOptions, 0x142218419, (std::array<std::uint8_t, 1>{ 0xA7 }));
+DEFINE_PATCH(IgnoreEasyAntiCheat, 0x1417fd2d8, (std::array<std::uint8_t, 1>{ 0xEB }));
+DEFINE_PATCH(OfflineFix, 0x1415704D0, (std::array<std::uint8_t, 3>{ 0xB0, 0x01, 0xC3 }));
+DEFINE_PATCH(Killswitches, 0x1417288A9, (std::array<std::uint8_t, 3>{ 0xE9, 0xBA, 0x00 }));
+DEFINE_PATCH(UnlockAwards, 0x141E9BD70, (std::array<std::uint8_t, 4>{ 0x48, 0x31, 0xC0, 0xC3 }));
 } // namespace gw3
 
-template <class T> [[nodiscard]] inline T ptr(std::uintptr_t a) noexcept {
-  return reinterpret_cast<T>(a);
+template<class T>
+[[nodiscard]] inline T ptr(std::uintptr_t a) noexcept
+{
+    return reinterpret_cast<T>(a);
 }
 
-template <class T> [[nodiscard]] inline T ptr(void *p) noexcept {
-  return reinterpret_cast<T>(p);
+template<class T>
+[[nodiscard]] inline T ptr(void* p) noexcept
+{
+    return reinterpret_cast<T>(p);
 }
 } // namespace offsets

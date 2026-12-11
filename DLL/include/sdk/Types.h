@@ -2,7 +2,8 @@
 
 #include <stdint.h>
 
-namespace fb {
+namespace fb
+{
 using s8 = int8_t;
 using u8 = uint8_t;
 using s16 = int16_t;
@@ -15,43 +16,50 @@ using u64 = uint64_t;
 using f32 = float;
 using f64 = double;
 
-using String = char *;
+using String = char*;
 
-class MemberInfoData {
+class MemberInfoData
+{
 public:
-  char *name;
-  uint16_t flags;
+    char* name;
+    uint16_t flags;
 };
 
-class TypeInfoData : public MemberInfoData {
+class TypeInfoData : public MemberInfoData
+{
 public:
-  uint16_t totalSize;
-  uint32_t guid;
-  class ModuleInfo *module;
-  class TypeInfo *arrayTypeInfo;
-  uint16_t alignment;
-  uint16_t fieldCount;
-  uint32_t signature;
+    uint16_t totalSize;
+    uint32_t guid;
+    class ModuleInfo* module;
+    class TypeInfo* arrayTypeInfo;
+    uint16_t alignment;
+    uint16_t fieldCount;
+    uint32_t signature;
 };
 
-class TypeInfo {
+class TypeInfo
+{
 public:
-  class TypeInfoData *typeInfoData;
-  TypeInfo *next;
+    class TypeInfoData* typeInfoData;
+    TypeInfo* next;
 
-  char pad[0x28];
-  const TypeInfo *m_super;
-  const intptr_t m_defaultInstance;
-  uint16_t m_classId;
-  uint16_t m_lastClassId;
+    char pad[0x28];
+    const TypeInfo* m_super;
+    const intptr_t m_defaultInstance;
+    uint16_t m_classId;
+    uint16_t m_lastClassId;
 
-  const char *getName() const { return typeInfoData->name; }
+    const char* getName() const
+    {
+        return typeInfoData->name;
+    }
 };
 
-struct ITypedObject {
-  virtual class TypeInfo *getType() const = 0;
+struct ITypedObject
+{
+    virtual class TypeInfo* getType() const = 0;
 
 protected:
-  virtual ~ITypedObject() = default;
+    virtual ~ITypedObject() = default;
 };
 } // namespace fb
