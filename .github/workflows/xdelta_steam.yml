@@ -15,7 +15,8 @@ jobs:
           - game: gw2
             app: "1922560"
             depot: "1922561"
-            manifest: "7070488967713694847"
+            # 30 January 2023 - last pre-EA Anti-Cheat build.
+            manifest: "1834936562524948353"
             files: |
               GW2.Main_Win64_Retail.exe
 
