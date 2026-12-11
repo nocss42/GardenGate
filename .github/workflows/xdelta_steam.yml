@@ -14,7 +14,7 @@ jobs:
         include:
           - game: gw2
             app: "1922560"
-            depot: "1237951"
+            depot: "1922561"
             manifest: "7070488967713694847"
             files: |
               GW2.Main_Win64_Retail.exe
@@ -139,6 +139,7 @@ jobs:
         run: |
           PATCH_DIR="$GITHUB_WORKSPACE/Launcher/patches/${{ matrix.game }}"
           VERIFY_FILE="$HOME/xdelta_verify.bin"
+          FILE_LIST="$HOME/depotdownloader/files.txt"
 
           # Remove stale patches.
           if [ -d "$PATCH_DIR" ]; then
@@ -148,13 +149,24 @@ jobs:
 
           mkdir -p "$PATCH_DIR"
 
-          while IFS= read -r -d '' TARGET_FILE; do
-            RELATIVE_PATH="${TARGET_FILE#"$HOME/game_target"/}"
+          while IFS= read -r RELATIVE_PATH; do
+            [ -n "$RELATIVE_PATH" ] || continue
+
+            TARGET_FILE="$HOME/game_target/$RELATIVE_PATH"
             LATEST_FILE="$HOME/game_latest/$RELATIVE_PATH"
 
-            [ -f "$LATEST_FILE" ] || continue
+            if [ ! -f "$TARGET_FILE" ]; then
+              echo "::warning::Target file missing: $RELATIVE_PATH"
+              continue
+            fi
+
+            if [ ! -f "$LATEST_FILE" ]; then
+              echo "::warning::Latest file missing: $RELATIVE_PATH"
+              continue
+            fi
 
             if cmp -s "$TARGET_FILE" "$LATEST_FILE"; then
+              echo "Unchanged: $RELATIVE_PATH"
               continue
             fi
 
@@ -164,7 +176,6 @@ jobs:
             echo "Generating XDelta: $RELATIVE_PATH"
 
             # Latest version is the source; pinned version is the target.
-            # Disable secondary compression for launcher compatibility.
             xdelta3 -e -S none -s \
               "$LATEST_FILE" \
               "$TARGET_FILE" \
@@ -181,7 +192,7 @@ jobs:
               exit 1
             fi
 
-          done < <(find "$HOME/game_target" -type f -print0)
+          done < "$FILE_LIST"
 
           rm -f "$VERIFY_FILE"
 
