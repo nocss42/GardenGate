@@ -13,7 +13,7 @@ jobs:
       matrix:
         include:
           - game: gw2
-            app: "1237950"
+            app: "1922560"
             depot: "1237951"
             manifest: "7070488967713694847"
             files: |
@@ -22,7 +22,7 @@ jobs:
           - game: bfn
             app: "1262240"
             depot: "1262241"
-            manifest: "8124759833120741594"
+            manifest: "4324290894245910560"
             files: |
               __Installer/Cleanup.dat
               __Installer/Cleanup.exe
