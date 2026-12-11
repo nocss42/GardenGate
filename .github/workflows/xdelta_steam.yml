@@ -24,6 +24,7 @@ jobs:
             depot: "1262241"
             manifest: "4324290894245910560"
             files: |
+              PVZBattleforNeighborville.exe
               __Installer/Cleanup.dat
               __Installer/Cleanup.exe
               __Installer/installerdata.xml
