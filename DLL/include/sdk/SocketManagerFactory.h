@@ -2,26 +2,16 @@
 
 #include "sdk/SocketManager.h"
 
-namespace fb
-{
-class SocketManagerFactory
-{
+namespace fb {
+class SocketManagerFactory {
 public:
-    virtual SocketManager* createSocketManager()
-    {
-        return new SocketManager();
-    }
+  virtual SocketManager *createSocketManager() { return new SocketManager(); }
 };
 
-namespace gw3
-{
-class SocketManagerFactory
-{
+namespace gw3 {
+class SocketManagerFactory {
 public:
-    virtual SocketManager* createSocketManager()
-    {
-        return new SocketManager();
-    }
+  virtual SocketManager *createSocketManager() { return new SocketManager(); }
 };
 } // namespace gw3
 } // namespace fb
