@@ -132,7 +132,7 @@ wlheadless-run -c cage -- maxima-cli launch \
   --game-args=-server plants-vs-zombies-garden-warfare-2
 ```
 
-### Installing mods (Required for gw2)
+### Installing mods
 
 Get a VPS with RDP setup or use waypipe (Frosty CLI is still way too WIP to be of use)
 

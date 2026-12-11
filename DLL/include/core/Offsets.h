@@ -88,6 +88,10 @@ DEFINE_FUNCTION(MessageManagerExecuteMessage, 0x1401A1170);
 DEFINE_FUNCTION(getPlatformDataType, 0x1401758D0);
 DEFINE_FUNCTION(getBackendType, 0x140EAA8C0);
 
+DEFINE_FUNCTION(EbxReadHeader, 0x1401E30F0);
+
+DEFINE_FUNCTION(InventoryLookup, 0x140C0E100);
+
 //--- Engine actions
 DEFINE_INSTANCE(ServerGameContext, 0x142B65680);
 DEFINE_FUNCTION(ServerPlayerDisconnect, 0x140614B60);
@@ -104,7 +108,8 @@ DEFINE_PATCH(MemFreeBug, 0x140155F01, (std::array<std::uint8_t, 1>{ 0xEB }));
 DEFINE_PATCH(SkipStreamInstallInstallation, 0x14012CE0C, (std::array<std::uint8_t, 3>{ 0x90, 0x90, 0x90 }));
 DEFINE_PATCH(AllowCommandArgumentsAsOptions, 0x1401328DA, (std::array<std::uint8_t, 1>{ 0xE6 }));
 DEFINE_PATCH(PlayerNameFormatting, 0x1422DC782, (std::array<std::uint8_t, 3>{ 0x00, 0x00, 0x00 }));
-DEFINE_PATCH(InfiniteConsumables, 0x140d8ef3e, (std::array<std::uint8_t, 6>{ 0xBA, 0x41, 0x00, 0x00, 0x00, 0x90 }));
+DEFINE_PATCH(InfiniteConsumables, 0x140D8EF58, (std::array<std::uint8_t, 3>{ 0x6A, 0x41, 0x5A }));
+DEFINE_PATCH(InfiniteConsumablesOwned, 0x140D8E447, (std::array<std::uint8_t, 3>{ 0x6A, 0x41, 0x5B }));
 } // namespace gw2
 
 namespace gw3

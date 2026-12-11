@@ -590,6 +590,117 @@ T* getContainer(const char* identifier)
     return reinterpret_cast<T*>(container);
 }
 
+void applyUnlockSettings()
+{
+    if (auto* serverSettings = getContainer<ServerSettings>("Server"))
+        serverSettings->UnlockResolver = true;
+    if (auto* persistenceSettings = getContainer<PersistenceSettings>("Persistence"))
+        persistenceSettings->CacheUnlocksAndConsumableActivation = true;
+    if (auto* syncedPVZSettings = getContainer<SyncedPVZSettings>("SyncedPVZSettings"))
+        syncedPVZSettings->AllUnlocksUnlocked = true;
+    if (auto* gameModeSettings = getContainer<GameModeSettings>("GameMode"))
+    {
+        gameModeSettings->ForceHUBCustomizeUnlock = true;
+        gameModeSettings->HUBUnderworldOpenAllPortals = true;
+    }
+}
+
+// UnlockAll
+constexpr std::uint32_t kEbxMagic = 0x0FB2D1CE;
+constexpr std::uint32_t kAwardDataTree = 0x0621CA32;
+constexpr std::uint32_t kCardPackAsset = 0x03056858;
+constexpr std::uint64_t kAwardsGuid[2] = { 0x11E1AABC544E0C0A, 0xCE33AB850EE48692 };
+constexpr std::uint64_t kPackConfigGuid[2] = { 0x11E2C9686DBA95C9, 0xCC65BB4426AA33A6 };
+
+inline std::uint16_t Read16(const std::uint8_t* data, std::size_t at)
+{
+    return static_cast<std::uint16_t>(data[at] | (data[at + 1] << 8));
+}
+
+inline std::uint32_t Read32(const std::uint8_t* data, std::size_t at)
+{
+    return Read16(data, at) | (static_cast<std::uint32_t>(Read16(data, at + 2)) << 16);
+}
+
+inline bool EmptyEbxAsset(std::vector<std::uint8_t>& buffer, std::uint32_t rootClass)
+{
+    auto* data = buffer.data();
+    const auto classCount = Read16(data, 22);
+    const auto objectCount = Read16(data, 16);
+    const auto arrayCount = Read32(data, 32);
+    const auto classes = 0x40 + static_cast<std::size_t>(Read32(data, 12)) * 32 + Read16(data, 26) +
+                         static_cast<std::size_t>(Read16(data, 24)) * 16;
+    const auto objects = classes + static_cast<std::size_t>(classCount) * 16;
+    const auto arrays = (objects + static_cast<std::size_t>(objectCount) * 4 + 15) & ~static_cast<std::size_t>(15);
+    if (arrays + static_cast<std::size_t>(arrayCount) * 12 > buffer.size())
+        return false;
+
+    const auto classOf = [&](std::size_t entry) { return Read32(data, classes + static_cast<std::size_t>(Read16(data, entry)) * 16); };
+    if (classOf(objects) != rootClass)
+        return false;
+
+    for (std::uint32_t i = 0; i < objectCount; i++)
+    {
+        const auto entry = objects + static_cast<std::size_t>(i) * 4;
+        if (classOf(entry) != rootClass)
+            std::memset(data + entry + 2, 0, 2);
+    }
+
+    for (std::uint32_t i = 0; i < arrayCount; i++)
+        std::memset(data + arrays + static_cast<std::size_t>(i) * 12 + 4, 0, 4);
+
+    return true;
+}
+
+std::intptr_t __fastcall EbxReadHeader(void* self, const void* data, std::uint32_t size)
+{
+    const auto trampoline = GG::HookManager::getManager().Call(&EbxReadHeader);
+
+    const auto* bytes = static_cast<const std::uint8_t*>(data);
+    std::uint32_t rootClass = 0;
+    if (bytes == nullptr || size < 0x40 || Read32(bytes, 0) != kEbxMagic)
+        return trampoline(self, data, size);
+    if (std::memcmp(bytes + 0x28, kAwardsGuid, sizeof(kAwardsGuid)) == 0)
+        rootClass = kAwardDataTree;
+    else if (std::memcmp(bytes + 0x28, kPackConfigGuid, sizeof(kPackConfigGuid)) == 0)
+        rootClass = kCardPackAsset;
+    else
+        return trampoline(self, data, size);
+
+    static std::vector<std::vector<std::uint8_t>> trimmed;
+    trimmed.emplace_back(bytes, bytes + size);
+    if (!EmptyEbxAsset(trimmed.back(), rootClass))
+        return trampoline(self, data, size);
+
+    GG_LOG(GG::LogLevel::Debug, "[EBX] emptied a %u byte asset", size);
+
+    return trampoline(self, trimmed.back().data(), static_cast<std::uint32_t>(trimmed.back().size()));
+}
+
+// Coins, stars & rainbow stars
+constexpr std::int32_t kCurrencyCount = 9999999;
+
+void* __fastcall InventoryLookup(void* container, const char* name, std::uint32_t owner)
+{
+    const auto trampoline = GG::HookManager::getManager().Call(&InventoryLookup);
+    auto* result = static_cast<std::uint8_t*>(trampoline(container, name, owner));
+
+    if (name == nullptr ||
+        (std::strcmp(name, "Coinz") != 0 && std::strcmp(name, "Star") != 0 && std::strcmp(name, "RainbowStar") != 0))
+    {
+        return result;
+    }
+
+    // accounts with no wallet entry come back null so hand out one shared pair
+    static std::uint8_t spare[16] = {};
+    auto* node = result != nullptr ? result : spare;
+    *reinterpret_cast<std::int32_t*>(node + 8) = kCurrencyCount;
+
+    GG_LOG(GG::LogLevel::Debug, "[INV] %s -> %d (was %s)", name, kCurrencyCount, result != nullptr ? "owned" : "missing");
+
+    return node;
+}
+
 intptr_t initSettings(intptr_t inst)
 {
     const auto trampoline = GG::HookManager::getManager().Call(&initSettings);
@@ -615,6 +726,8 @@ intptr_t initSettings(intptr_t inst)
     gameModeSettings->SkipPreroundCountdown = true;
     gameModeSettings->SkipIntroHubNIS = true;
 
+    applyUnlockSettings();
+
     return ret;
 }
 
@@ -623,6 +736,8 @@ void ServerLoadLevelMessagePost(LevelSetup* levelSetup, bool fadeOut, bool force
     const auto trampoline = GG::HookManager::getManager().Call(&ServerLoadLevelMessagePost);
 
     GG_LOG(GG::LogLevel::Debug, "[SERVER] Loading level: %s", levelSetup->Name);
+
+    applyUnlockSettings();
 
     return trampoline(levelSetup, fadeOut, forceReloadResources);
 }
@@ -1598,6 +1713,8 @@ static GG::HookTemplate g_PvZGW2_Hooks[] = {
     { offsets::gw2::fn_ServerLoadLevelMessagePost, reinterpret_cast<void*>(fb::gw2::ServerLoadLevelMessagePost), true },
     { offsets::gw2::fn_getPlatformDataType, reinterpret_cast<void*>(fb::gw2::getPlatformDataType), true },
     { offsets::gw2::fn_getBackendType, reinterpret_cast<void*>(fb::gw2::getBackendType), true },
+    { offsets::gw2::fn_EbxReadHeader, reinterpret_cast<void*>(fb::gw2::EbxReadHeader), true },
+    { offsets::gw2::fn_InventoryLookup, reinterpret_cast<void*>(fb::gw2::InventoryLookup), true },
 };
 
 static GG::HookTemplate g_PvZGW3_Hooks[] = {
