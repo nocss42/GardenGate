@@ -79,8 +79,7 @@ to_spdlog(LogLevel lvl) noexcept {
     while (*cmd == ' ' || *cmd == '\t')
       ++cmd;
 
-    if (!*cmd)
-      break;
+    if (!*cmd) break;
 
     const char *start = cmd;
     while (*cmd && *cmd != ' ' && *cmd != '\t')
@@ -97,8 +96,7 @@ to_spdlog(LogLevel lvl) noexcept {
         ++cmd;
 
       const size_t value_len = static_cast<size_t>(cmd - start);
-      if (!value_len || value_len >= sizeof(value))
-        return nullptr;
+      if (!value_len || value_len >= sizeof(value)) return nullptr;
 
       std::memcpy(value, start, value_len);
       value[value_len] = '\0';
@@ -117,16 +115,14 @@ to_spdlog(LogLevel lvl) noexcept {
     while (*cmd == ' ' || *cmd == '\t')
       ++cmd;
 
-    if (!*cmd)
-      break;
+    if (!*cmd) break;
 
     const char *start = cmd;
     while (*cmd && *cmd != ' ' && *cmd != '\t')
       ++cmd;
 
     const size_t len = static_cast<size_t>(cmd - start);
-    if (len == flag_len && _strnicmp(start, flag, flag_len) == 0)
-      return true;
+    if (len == flag_len && _strnicmp(start, flag, flag_len) == 0) return true;
   }
 
   return false;
@@ -135,38 +131,25 @@ to_spdlog(LogLevel lvl) noexcept {
 [[nodiscard]] inline LogLevel effective_log_level() noexcept {
   static const LogLevel level = []() noexcept -> LogLevel {
     if (const char *value = command_line_value("-gg_log_level")) {
-      if (_stricmp(value, "DebugPlusPlus") == 0)
-        return LogLevel::DebugPlusPlus;
-      if (_stricmp(value, "Debug") == 0)
-        return LogLevel::Debug;
-      if (_stricmp(value, "Info") == 0)
-        return LogLevel::Info;
-      if (_stricmp(value, "Warning") == 0)
-        return LogLevel::Warning;
-      if (_stricmp(value, "Error") == 0)
-        return LogLevel::Error;
-      if (_stricmp(value, "Fatal") == 0)
-        return LogLevel::Fatal;
+      if (_stricmp(value, "DebugPlusPlus") == 0) return LogLevel::DebugPlusPlus;
+      if (_stricmp(value, "Debug") == 0) return LogLevel::Debug;
+      if (_stricmp(value, "Info") == 0) return LogLevel::Info;
+      if (_stricmp(value, "Warning") == 0) return LogLevel::Warning;
+      if (_stricmp(value, "Error") == 0) return LogLevel::Error;
+      if (_stricmp(value, "Fatal") == 0) return LogLevel::Fatal;
     }
 
     char env[16]{};
     DWORD len = GetEnvironmentVariableA("GG_LOG_LEVEL", env, sizeof(env));
-    if (!len)
-      return LogLevel::Current;
+    if (!len) return LogLevel::Current;
     while (len > 0 && env[len - 1] == ' ')
       env[--len] = '\0';
-    if (_stricmp(env, "DebugPlusPlus") == 0)
-      return LogLevel::DebugPlusPlus;
-    if (_stricmp(env, "Debug") == 0)
-      return LogLevel::Debug;
-    if (_stricmp(env, "Info") == 0)
-      return LogLevel::Info;
-    if (_stricmp(env, "Warning") == 0)
-      return LogLevel::Warning;
-    if (_stricmp(env, "Error") == 0)
-      return LogLevel::Error;
-    if (_stricmp(env, "Fatal") == 0)
-      return LogLevel::Fatal;
+    if (_stricmp(env, "DebugPlusPlus") == 0) return LogLevel::DebugPlusPlus;
+    if (_stricmp(env, "Debug") == 0) return LogLevel::Debug;
+    if (_stricmp(env, "Info") == 0) return LogLevel::Info;
+    if (_stricmp(env, "Warning") == 0) return LogLevel::Warning;
+    if (_stricmp(env, "Error") == 0) return LogLevel::Error;
+    if (_stricmp(env, "Fatal") == 0) return LogLevel::Fatal;
     return LogLevel::Current;
   }();
   return level;
@@ -179,22 +162,17 @@ to_spdlog(LogLevel lvl) noexcept {
 
 [[nodiscard]] inline std::string exe_dir() noexcept {
   char path[MAX_PATH]{};
-  if (GetModuleFileNameA(nullptr, path, MAX_PATH) == 0)
-    return {};
+  if (GetModuleFileNameA(nullptr, path, MAX_PATH) == 0) return {};
   std::string dir(path);
   size_t lastSlash = dir.find_last_of("\\/");
-  if (lastSlash != std::string::npos)
-    dir = dir.substr(0, lastSlash + 1);
+  if (lastSlash != std::string::npos) dir = dir.substr(0, lastSlash + 1);
   return dir;
 }
 
 [[nodiscard]] inline bool is_absolute_path(std::string_view path) noexcept {
-  if (path.empty())
-    return false;
-  if (path[0] == '\\' || path[0] == '/')
-    return true;
-  if (path.size() >= 2 && path[1] == ':')
-    return true;
+  if (path.empty()) return false;
+  if (path[0] == '\\' || path[0] == '/') return true;
+  if (path.size() >= 2 && path[1] == ':') return true;
   return false;
 }
 
@@ -214,8 +192,7 @@ make_logger(std::string_view log_name) {
     sinks.push_back(std::move(con_sink));
   }
 
-  if (sinks.empty())
-    return nullptr;
+  if (sinks.empty()) return nullptr;
 
   const std::string name = std::string(GG::Version::AppName) + ":" +
                            std::string(GG::Version::BuildName);
@@ -234,8 +211,7 @@ make_logger(std::string_view log_name) {
 }
 
 [[noreturn]] inline void hard_abort() noexcept {
-  if (g_logger)
-    g_logger->flush();
+  if (g_logger) g_logger->flush();
   std::fflush(stdout);
 #if defined(_MSC_VER) && defined(_DEBUG)
   __debugbreak();
@@ -299,8 +275,7 @@ inline void init() {
 }
 
 inline void shutdown() {
-  if (detail::g_logger)
-    detail::g_logger->flush();
+  if (detail::g_logger) detail::g_logger->flush();
   spdlog::shutdown();
 }
 
@@ -312,8 +287,7 @@ inline void shutdown() {
 template <class... Args>
 inline void logf(LogLevel lvl, const std::source_location &loc, const char *fmt,
                  Args &&...args) noexcept {
-  if (!Log::detail::g_logger || !Log::detail::should_log(lvl))
-    return;
+  if (!Log::detail::g_logger || !Log::detail::should_log(lvl)) return;
 
   char buf[8192]{};
   std::snprintf(buf, sizeof(buf), fmt, std::forward<Args>(args)...);

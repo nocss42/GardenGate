@@ -39,31 +39,24 @@ struct Config {
 
   void set_username(const char *val) {
     username = val;
-    if (username.length() > 15)
-      username.resize(15);
+    if (username.length() > 15) username.resize(15);
   }
 
   GameConfig &get_current_game() {
-    if (game_selected == "gw2")
-      return gw2;
-    if (game_selected == "bfn")
-      return bfn;
+    if (game_selected == "gw2") return gw2;
+    if (game_selected == "bfn") return bfn;
     return gw1;
   }
 
   const GameConfig &get_current_game() const {
-    if (game_selected == "gw2")
-      return gw2;
-    if (game_selected == "bfn")
-      return bfn;
+    if (game_selected == "gw2") return gw2;
+    if (game_selected == "bfn") return bfn;
     return gw1;
   }
 
   int get_game_selected_int() const {
-    if (game_selected == "gw2")
-      return 1;
-    if (game_selected == "bfn")
-      return 2;
+    if (game_selected == "gw2") return 1;
+    if (game_selected == "bfn") return 2;
     return 0;
   }
 
@@ -77,10 +70,8 @@ struct Config {
   }
 
   int get_patch_selected_int() const {
-    if (patch_selected == "gw2")
-      return 1;
-    if (patch_selected == "bfn")
-      return 2;
+    if (patch_selected == "gw2") return 1;
+    if (patch_selected == "bfn") return 2;
     return 0;
   }
 
@@ -120,18 +111,12 @@ struct Config {
   }
 
   int get_log_level_int() const {
-    if (log_level == "DebugPlusPlus")
-      return 0;
-    if (log_level == "Debug")
-      return 1;
-    if (log_level == "Info")
-      return 2;
-    if (log_level == "Warning")
-      return 3;
-    if (log_level == "Error")
-      return 4;
-    if (log_level == "Fatal")
-      return 5;
+    if (log_level == "DebugPlusPlus") return 0;
+    if (log_level == "Debug") return 1;
+    if (log_level == "Info") return 2;
+    if (log_level == "Warning") return 3;
+    if (log_level == "Error") return 4;
+    if (log_level == "Fatal") return 5;
     return 2;
   }
 };

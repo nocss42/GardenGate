@@ -14,6 +14,11 @@
 #include <ws2tcpip.h>
 
 namespace fb {
+class SocketManager;
+namespace gw3 {
+class SocketManager;
+}
+
 namespace detail {
 template <typename InterfaceT, typename ManagerT>
 class TCPSocketImpl : public InterfaceT {
@@ -43,8 +48,7 @@ public:
   }
 
   bool Send(uint8_t *buffer, int size, unsigned int flags = 0) override {
-    if (!m_connected)
-      return false;
+    if (!m_connected) return false;
 
     const int ret =
         ::send(m_socket, reinterpret_cast<const char *>(buffer), size, flags);
@@ -60,8 +64,7 @@ public:
   }
 
   int ReceiveFrom(uint8_t *buffer, int bufferSize) override {
-    if (!m_connected)
-      return 0;
+    if (!m_connected) return 0;
 
     const int ret =
         ::recv(m_socket, reinterpret_cast<char *>(buffer), bufferSize, 0);
@@ -92,8 +95,7 @@ public:
   ISocketAddress PeerAddress() const override { return m_peerAddress; }
 
   bool SetDefaultPacketInfo(typename InterfaceT::PacketInfo *info) override {
-    if (!info)
-      return false;
+    if (!info) return false;
     info->minSize = 1;
     info->maxSize = 4096;
     info->recommendedSize = info->maxSize;
@@ -105,20 +107,17 @@ public:
   bool BlockingMode() const override { return m_blocking; }
 
   bool SetBlockingMode(__int64 blocking) override {
-    if (m_socket == INVALID_SOCKET)
-      return false;
+    if (m_socket == INVALID_SOCKET) return false;
 
     u_long mode = blocking ? 0 : 1;
-    if (::ioctlsocket(m_socket, FIONBIO, &mode) != 0)
-      return false;
+    if (::ioctlsocket(m_socket, FIONBIO, &mode) != 0) return false;
 
     m_blocking = blocking != 0;
     return true;
   }
 
   void ReceivePulse() override {
-    if (!m_connected || m_socket == INVALID_SOCKET)
-      return;
+    if (!m_connected || m_socket == INVALID_SOCKET) return;
 
     char buffer[4096];
     const int ret = ::recv(m_socket, buffer, sizeof(buffer) - 1, 0);
@@ -229,16 +228,14 @@ public:
     Close();
 
     m_socket = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-    if (m_socket == INVALID_SOCKET)
-      return false;
+    if (m_socket == INVALID_SOCKET) return false;
 
     return SetBlockingMode(blocking);
   }
 
   bool Accept(fb::ITcpSocket *clientSocket) override {
     auto *clientImpl = static_cast<TCPSocketImpl *>(clientSocket);
-    if (m_socket == INVALID_SOCKET)
-      return false;
+    if (m_socket == INVALID_SOCKET) return false;
 
     sockaddr_in clientAddr{};
     int clientAddrLen = sizeof(clientAddr);
@@ -267,8 +264,7 @@ public:
   bool HasPendingData() const { return !m_receiveQueue.empty(); }
 
   std::string PopLine() {
-    if (m_receiveQueue.empty())
-      return "";
+    if (m_receiveQueue.empty()) return "";
 
     std::string line = m_receiveQueue.front();
     m_receiveQueue.pop();

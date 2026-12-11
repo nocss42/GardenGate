@@ -47,8 +47,7 @@ public:
   }
 
   const char *redirectHostingAddress(const char *ipAddress) {
-    if (isHosting())
-      return "127.0.0.1:25200";
+    if (isHosting()) return "127.0.0.1:25200";
     return ipAddress;
   }
 
@@ -59,20 +58,16 @@ public:
   }
 
   const char *adjustPeerAddress(const char *address, std::string_view port) {
-    if (!isJoiningOrHosting())
-      return address;
+    if (!isJoiningOrHosting()) return address;
 
-    if (port == "25200")
-      return "0.0.0.0:25200";
-    if (port == "25100")
-      return "0.0.0.0:25100";
+    if (port == "25200") return "0.0.0.0:25200";
+    if (port == "25100") return "0.0.0.0:25100";
 
     return address;
   }
 
   void handleDisconnection(fb::SecureReason reason) {
-    if (reason == fb::SecureReason_Ok)
-      return;
+    if (reason == fb::SecureReason_Ok) return;
 
     const auto msg = fb::secure_reason_message(reason);
 

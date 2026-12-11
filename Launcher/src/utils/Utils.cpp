@@ -1,9 +1,10 @@
+#include <windows.h>
+
 #include <process.h>
 #include <shellapi.h>
 #include <shlobj.h>
 #include <shlwapi.h>
 #include <tlhelp32.h>
-#include <windows.h>
 
 #include "Patcher.hpp"
 #include "Utils.hpp"
@@ -22,8 +23,7 @@ namespace fs = std::filesystem;
 namespace Utils {
 namespace Registry {
 bool IsSteamCopy(const std::string &exePath) {
-  if (exePath.empty())
-    return false;
+  if (exePath.empty()) return false;
 
   std::string lowerPath = exePath;
   std::transform(lowerPath.begin(), lowerPath.end(), lowerPath.begin(),
@@ -108,8 +108,7 @@ std::string BrowseForExe(HWND hwnd, int gameType) {
   ofn.nMaxFile = MAX_PATH;
   ofn.Flags = OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR;
 
-  if (GetOpenFileNameA(&ofn))
-    return pathBuffer;
+  if (GetOpenFileNameA(&ofn)) return pathBuffer;
   return "";
 }
 } // namespace Dialog
@@ -154,14 +153,15 @@ void Show(const std::string &text, bool isError, float duration) {
   currentStatus = StatusMessage(text, isError, duration);
 }
 
-const StatusMessage &GetCurrent() { return currentStatus; }
+const StatusMessage &GetCurrent() {
+  return currentStatus;
+}
 } // namespace Status
 } // namespace UI
 
 namespace Process {
 static std::string NormalizeDataPath(const std::string &dataPath) {
-  if (dataPath.empty())
-    return dataPath;
+  if (dataPath.empty()) return dataPath;
   return fs::path(dataPath).make_preferred().string();
 }
 
@@ -169,8 +169,7 @@ std::string BuildArgs(const Config &cfg) {
   const GameConfig &game = cfg.get_current_game();
   std::vector<std::string> argList;
 
-  if (!game.custom_args.empty())
-    argList.push_back(game.custom_args);
+  if (!game.custom_args.empty()) argList.push_back(game.custom_args);
 
   if (!cfg.username.empty())
     argList.push_back("-name \"" + cfg.username + "\"");
@@ -180,13 +179,11 @@ std::string BuildArgs(const Config &cfg) {
     argList.push_back("-Server.ServerPassword " + cfg.password);
   if (cfg.log_level_enabled)
     argList.push_back("-gg_log_level " + cfg.log_level);
-  if (cfg.gg_console)
-    argList.push_back("-console");
+  if (cfg.gg_console) argList.push_back("-console");
 
   std::string args;
   for (size_t i = 0; i < argList.size(); ++i) {
-    if (i)
-      args += ' ';
+    if (i) args += ' ';
     args += argList[i];
   }
 
@@ -231,8 +228,7 @@ void PatchEAArgs(const std::string &args, int gameType) {
   for (const auto &entry : fs::directory_iterator(eaDir)) {
     if (entry.is_regular_file() && entry.path().extension() == ".ini") {
       std::ifstream in(entry.path());
-      if (!in)
-        continue;
+      if (!in) continue;
 
       std::string line, output;
       bool modified = false;
@@ -266,8 +262,7 @@ void PatchEAArgs(const std::string &args, int gameType) {
 void RestoreEAArgs() {
   for (const auto &[filePath, originalValue] : originalArgs) {
     auto splitPos = filePath.rfind('|');
-    if (splitPos == std::string::npos)
-      continue;
+    if (splitPos == std::string::npos) continue;
     std::string path = filePath.substr(0, splitPos);
     std::string key = filePath.substr(splitPos + 1);
 
@@ -276,8 +271,7 @@ void RestoreEAArgs() {
     }
 
     std::ifstream in(path);
-    if (!in)
-      continue;
+    if (!in) continue;
 
     std::string line, output;
     bool modified = false;
@@ -311,8 +305,7 @@ bool InjectDLL(DWORD processId, const std::string &dllPath) {
       OpenProcess(PROCESS_CREATE_THREAD | PROCESS_QUERY_INFORMATION |
                       PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ,
                   FALSE, processId);
-  if (!hProcess)
-    return false;
+  if (!hProcess) return false;
 
   char fullPath[MAX_PATH];
   if (!GetFullPathNameA(dllPath.c_str(), MAX_PATH, fullPath, nullptr)) {
@@ -360,8 +353,7 @@ bool InjectDLL(DWORD processId, const std::string &dllPath) {
 
 void KillProcessByName(const std::string &processName) {
   HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-  if (snapshot == INVALID_HANDLE_VALUE)
-    return;
+  if (snapshot == INVALID_HANDLE_VALUE) return;
 
   PROCESSENTRY32 pe32;
   pe32.dwSize = sizeof(PROCESSENTRY32);
@@ -393,10 +385,8 @@ LaunchResult LaunchAndInject(const std::string &exePath,
   LaunchResult lr;
   const std::string normalizedModDataPath = NormalizeDataPath(modDataPath);
   auto appendDataPathArg = [&](std::string &argStr) {
-    if (normalizedModDataPath.empty())
-      return;
-    if (!argStr.empty())
-      argStr += " ";
+    if (normalizedModDataPath.empty()) return;
+    if (!argStr.empty()) argStr += " ";
     argStr += "-dataPath " + normalizedModDataPath;
   };
 
@@ -461,8 +451,7 @@ LaunchResult LaunchAndInject(const std::string &exePath,
   bool isSteamCopy = (gameType == 1 || gameType == 2) && isSteam;
   if (isSteamCopy) {
 
-    if (cfg.kill_ea_steam_processes)
-      KillProcessByName("steam.exe");
+    if (cfg.kill_ea_steam_processes) KillProcessByName("steam.exe");
     std::string launchArgs = args;
     appendDataPathArg(launchArgs);
 
@@ -589,8 +578,7 @@ static std::vector<std::string> GetCommandLineArgs() {
 
 bool handleCLI() {
   auto args = GetCommandLineArgs();
-  if (args.size() < 3 || args[1] != "-patch")
-    return false;
+  if (args.size() < 3 || args[1] != "-patch") return false;
 
   std::ofstream log(Utils::GetLogPath(), std::ios::app);
   auto logMsg = [&](const std::string &msg) { log << msg << std::endl; };
@@ -649,12 +637,9 @@ bool handleCLI() {
     std::string arg = args[i];
 
     if (arg == "-all") {
-      if (!runPatchTask("gw1", cfg.gw1.game_path))
-        overallSuccess = false;
-      if (!runPatchTask("gw2", cfg.gw2.game_path))
-        overallSuccess = false;
-      if (!runPatchTask("bfn", cfg.bfn.game_path))
-        overallSuccess = false;
+      if (!runPatchTask("gw1", cfg.gw1.game_path)) overallSuccess = false;
+      if (!runPatchTask("gw2", cfg.gw2.game_path)) overallSuccess = false;
+      if (!runPatchTask("bfn", cfg.bfn.game_path)) overallSuccess = false;
       continue;
     }
 
@@ -672,8 +657,7 @@ bool handleCLI() {
           path = cfg.bfn.game_path;
       }
 
-      if (!runPatchTask(arg, path))
-        overallSuccess = false;
+      if (!runPatchTask(arg, path)) overallSuccess = false;
     }
   }
 
@@ -708,7 +692,9 @@ bool move_replace(const std::string &src, const std::string &dst,
   return true;
 }
 
-void remove(const std::string &path) { ::DeleteFileA(path.c_str()); }
+void remove(const std::string &path) {
+  ::DeleteFileA(path.c_str());
+}
 } // namespace FileUtil
 
 std::string GetConfigPath() {

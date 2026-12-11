@@ -54,8 +54,7 @@ struct FrostbitePacket {
 
   std::string command() const { return words.empty() ? "" : words[0]; }
   std::vector<std::string> args() const {
-    if (words.size() <= 1)
-      return {};
+    if (words.size() <= 1) return {};
     return std::vector<std::string>(words.begin() + 1, words.end());
   }
 };
@@ -81,10 +80,8 @@ inline std::vector<uint8_t>
 encode_packet(uint32_t sequence, bool fromServer, bool isResponse,
               const std::vector<std::string> &words) {
   uint32_t header = (sequence & 0x3FFFFFFF);
-  if (fromServer)
-    header |= 0x80000000;
-  if (isResponse)
-    header |= 0x40000000;
+  if (fromServer) header |= 0x80000000;
+  if (isResponse) header |= 0x40000000;
 
   std::vector<uint8_t> encodedWords;
   for (const auto &word : words) {
@@ -106,17 +103,14 @@ encode_packet(uint32_t sequence, bool fromServer, bool isResponse,
 
 inline bool decode_packet(const uint8_t *data, size_t len,
                           FrostbitePacket &outPacket) {
-  if (len < 12)
-    return false;
+  if (len < 12) return false;
 
   outPacket.header = *reinterpret_cast<const uint32_t *>(data);
   outPacket.size = *reinterpret_cast<const uint32_t *>(data + 4);
   outPacket.wordCount = *reinterpret_cast<const uint32_t *>(data + 8);
 
-  if (outPacket.size < 12 || outPacket.size > len)
-    return false;
-  if (outPacket.size > 4096)
-    return false;
+  if (outPacket.size < 12 || outPacket.size > len) return false;
+  if (outPacket.size > 4096) return false;
 
   const uint8_t *wordsData = data + 12;
   size_t wordsLen = outPacket.size - 12;
@@ -126,14 +120,12 @@ inline bool decode_packet(const uint8_t *data, size_t len,
   outPacket.words.reserve(outPacket.wordCount);
 
   for (uint32_t i = 0; i < outPacket.wordCount; ++i) {
-    if (offset + 4 > wordsLen)
-      return false;
+    if (offset + 4 > wordsLen) return false;
 
     uint32_t wordLen = *reinterpret_cast<const uint32_t *>(wordsData + offset);
     offset += 4;
 
-    if (offset + wordLen + 1 > wordsLen)
-      return false;
+    if (offset + wordLen + 1 > wordsLen) return false;
 
     std::string word(reinterpret_cast<const char *>(wordsData + offset),
                      wordLen);
@@ -178,16 +170,14 @@ public:
 
     if (!machineId.empty()) {
       for (const auto &ban : m_entries) {
-        if (!ban.machineId.empty() && ban.machineId == machineId)
-          return true;
+        if (!ban.machineId.empty() && ban.machineId == machineId) return true;
       }
     }
 
     for (const auto &ban : m_entries) {
       if (ban.machineId.empty() && ban.components.empty()) {
         for (const auto &n : ban.names) {
-          if (n == name)
-            return true;
+          if (n == name) return true;
         }
       }
     }
@@ -198,8 +188,7 @@ public:
   std::string getReasonForName(const std::string &name) const {
     std::lock_guard<std::mutex> lock(m_mutex);
     for (const auto &ban : m_entries) {
-      if (!ban.machineId.empty() || !ban.components.empty())
-        continue;
+      if (!ban.machineId.empty() || !ban.components.empty()) continue;
       for (const auto &n : ban.names) {
         if (n == name)
           return ban.reason.empty() ? "Banned from server" : ban.reason;
@@ -272,8 +261,7 @@ public:
 
   void clearBans() {
     std::lock_guard<std::mutex> lock(m_mutex);
-    if (m_entries.empty())
-      return;
+    if (m_entries.empty()) return;
     m_entries.clear();
     save();
   }
@@ -297,8 +285,7 @@ private:
 
   void load() {
     std::ifstream input(m_filename);
-    if (!input.is_open())
-      return;
+    if (!input.is_open()) return;
 
     nlohmann::json json;
     input >> json;
@@ -311,18 +298,15 @@ private:
 
       if (entry.contains("Names") && entry["Names"].is_array()) {
         for (const auto &n : entry["Names"])
-          if (n.is_string())
-            ban.names.push_back(n.get<std::string>());
+          if (n.is_string()) ban.names.push_back(n.get<std::string>());
       } else if (entry.contains("Name") && entry["Name"].is_string()) {
         std::string name = entry["Name"].get<std::string>();
-        if (!name.empty())
-          ban.names.push_back(name);
+        if (!name.empty()) ban.names.push_back(name);
       }
 
       if (entry.contains("Components") && entry["Components"].is_array()) {
         for (const auto &c : entry["Components"])
-          if (c.is_string())
-            ban.components.push_back(c.get<std::string>());
+          if (c.is_string()) ban.components.push_back(c.get<std::string>());
       }
 
       m_entries.push_back(ban);
@@ -342,8 +326,7 @@ private:
     }
 
     std::ofstream file(m_filename);
-    if (file.is_open())
-      file << j.dump(4);
+    if (file.is_open()) file << j.dump(4);
   }
 };
 
@@ -383,8 +366,7 @@ public:
   Selection consumeNext() {
     std::lock_guard<std::mutex> lock(m_mutex);
     Selection selection;
-    if (m_entries.empty())
-      return selection;
+    if (m_entries.empty()) return selection;
 
     if (m_nextIndex < 0 || static_cast<size_t>(m_nextIndex) >= m_entries.size())
       m_nextIndex = 0;
@@ -408,8 +390,7 @@ public:
   bool insert(size_t index, const std::string &fileName,
               const std::string &gameMode, int rounds) {
     std::lock_guard<std::mutex> lock(m_mutex);
-    if (index > m_entries.size())
-      return false;
+    if (index > m_entries.size()) return false;
     m_entries.insert(m_entries.begin() + static_cast<std::ptrdiff_t>(index),
                      {fileName, gameMode, rounds > 0 ? rounds : 1});
     save();
@@ -418,8 +399,7 @@ public:
 
   bool removeAt(size_t index) {
     std::lock_guard<std::mutex> lock(m_mutex);
-    if (index >= m_entries.size())
-      return false;
+    if (index >= m_entries.size()) return false;
     m_entries.erase(m_entries.begin() + static_cast<std::ptrdiff_t>(index));
     save();
     return true;
@@ -458,14 +438,12 @@ public:
     root["NextIndex"] = m_nextIndex;
 
     std::ofstream file(m_filename);
-    if (file.is_open())
-      file << root.dump(4);
+    if (file.is_open()) file << root.dump(4);
   }
 
   void load() {
     std::ifstream input(m_filename);
-    if (!input.is_open())
-      return;
+    if (!input.is_open()) return;
 
     try {
       nlohmann::json root;
@@ -481,8 +459,7 @@ public:
         entry.fileName = e.value("FileName", "");
         entry.gameMode = e.value("GameMode", "");
         entry.rounds = e.value("Rounds", 1);
-        if (!entry.fileName.empty())
-          m_entries.push_back(entry);
+        if (!entry.fileName.empty()) m_entries.push_back(entry);
       }
 
       if (!root.is_array()) {
@@ -563,15 +540,13 @@ public:
   void updatePlayer(const PlayerInfo &player) {
     std::lock_guard<std::mutex> lock(m_playerMutex);
     auto it = m_players.find(player.name);
-    if (it != m_players.end())
-      it->second = player;
+    if (it != m_players.end()) it->second = player;
   }
 
   void broadcastChat(const std::string &speaker, const std::string &message,
                      int teamId = -1) {
     std::vector<std::string> args = {speaker, message};
-    if (teamId >= 0)
-      args.push_back(std::to_string(teamId));
+    if (teamId >= 0) args.push_back(std::to_string(teamId));
     broadcastEvent("player.onChat", args);
   }
 
@@ -593,8 +568,7 @@ public:
   }
 
   bool start(SocketManagerT *socketManager) {
-    if (m_running)
-      return true;
+    if (m_running) return true;
 
     m_socketManager = socketManager;
     m_listener = m_socketManager->ListenTcp(
@@ -614,8 +588,7 @@ public:
   }
 
   void stop() {
-    if (!m_running)
-      return;
+    if (!m_running) return;
 
     m_running = false;
     if (m_listener) {
@@ -633,8 +606,7 @@ public:
   }
 
   void pulse() {
-    if (!m_running || !m_listener)
-      return;
+    if (!m_running || !m_listener) return;
 
     TcpSocketT *client = m_socketManager->AcceptTcp(m_listener);
     if (client) {
@@ -968,8 +940,7 @@ private:
                     ? 4
                     : 3;
             for (size_t i = reasonStart; i < args.size(); ++i) {
-              if (i > reasonStart)
-                reason += " ";
+              if (i > reasonStart) reason += " ";
               reason += args[i];
             }
           } else {
@@ -1077,8 +1048,7 @@ private:
           // Keep replies below the 4096-byte packet limit used by
           // decode_packet().
           size_t start = 0;
-          if (entries.size() > 80)
-            start = entries.size() - 80;
+          if (entries.size() > 80) start = entries.size() - 80;
           for (size_t i = start; i < entries.size(); ++i) {
             const auto &entry = entries[i];
             result.push_back(std::to_string(i));
@@ -1351,8 +1321,7 @@ private:
       uint32_t packetSize =
           *reinterpret_cast<const uint32_t *>(buffer.data() + 4);
 
-      if (packetSize < 12 || packetSize > buffer.size())
-        break;
+      if (packetSize < 12 || packetSize > buffer.size()) break;
 
       FrostbitePacket packet;
       if (!decode_packet(buffer.data(), packetSize, packet)) {
@@ -1366,14 +1335,12 @@ private:
       buffer.erase(buffer.begin(), buffer.begin() + packetSize);
     }
 
-    if (buffer.empty())
-      buffers.erase(socket);
+    if (buffer.empty()) buffers.erase(socket);
   }
 
   void handlePacket(TcpSocketT *socket, ClientState &state,
                     const FrostbitePacket &packet) {
-    if (packet.words.empty())
-      return;
+    if (packet.words.empty()) return;
 
     std::string cmd = packet.command();
     auto args = packet.args();
@@ -1411,8 +1378,7 @@ private:
 
 inline std::string GetRconPassword() {
   if (const char *env = std::getenv("GG_RCON_PASSWORD")) {
-    if (*env != '\0')
-      return std::string(env);
+    if (*env != '\0') return std::string(env);
   }
   return "gardengate";
 }
@@ -1426,8 +1392,7 @@ inline void InitializeRcon(fb::ISocketManager *socketManager,
                            const std::string &password = GetRconPassword(),
                            int port = 27260,
                            GameVersion gameVersion = GameVersion::GW1) {
-  if (g_rconServer<TcpSocketT, SocketManagerT>)
-    return;
+  if (g_rconServer<TcpSocketT, SocketManagerT>) return;
 
   g_rconServer<TcpSocketT, SocketManagerT> =
       std::make_unique<RconServer<TcpSocketT, SocketManagerT>>(password, port,

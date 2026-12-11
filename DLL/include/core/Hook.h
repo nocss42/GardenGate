@@ -23,8 +23,7 @@ public:
 
   Hook(Hook &&other) noexcept { *this = std::move(other); }
   Hook &operator=(Hook &&other) noexcept {
-    if (this == &other)
-      return *this;
+    if (this == &other) return *this;
     reset();
 
     m_target = std::exchange(other.m_target, nullptr);
@@ -44,50 +43,40 @@ public:
   void install() noexcept {
     if (!valid())
       GG_FATAL("Hook::install called with invalid hook parameters.");
-    if (m_state != State::Empty)
-      return;
+    if (m_state != State::Empty) return;
 
     const auto st = ::MH_CreateHook(m_target, m_detour, m_original_out);
-    if (st != MH_OK)
-      GG_FATAL("MH_CreateHook failed (%d).", (int)st);
+    if (st != MH_OK) GG_FATAL("MH_CreateHook failed (%d).", (int)st);
 
     m_state = State::Created;
   }
 
   void enable() noexcept {
-    if (!valid())
-      GG_FATAL("Hook::enable called with invalid hook parameters.");
-    if (m_state == State::Empty)
-      install();
-    if (m_state == State::Enabled)
-      return;
+    if (!valid()) GG_FATAL("Hook::enable called with invalid hook parameters.");
+    if (m_state == State::Empty) install();
+    if (m_state == State::Enabled) return;
 
     const auto st = ::MH_EnableHook(m_target);
-    if (st != MH_OK)
-      GG_FATAL("MH_EnableHook failed (%d).", (int)st);
+    if (st != MH_OK) GG_FATAL("MH_EnableHook failed (%d).", (int)st);
 
     m_state = State::Enabled;
   }
 
   void disable() noexcept {
-    if (m_state != State::Enabled)
-      return;
+    if (m_state != State::Enabled) return;
 
     const auto st = ::MH_DisableHook(m_target);
-    if (st != MH_OK)
-      GG_FATAL("MH_DisableHook failed (%d).", (int)st);
+    if (st != MH_OK) GG_FATAL("MH_DisableHook failed (%d).", (int)st);
 
     m_state = State::Created;
   }
 
   void reset() noexcept {
-    if (m_state == State::Enabled)
-      disable();
+    if (m_state == State::Enabled) disable();
 
     if (m_state == State::Created) {
       const auto st = ::MH_RemoveHook(m_target);
-      if (st != MH_OK)
-        GG_FATAL("MH_RemoveHook failed (%d).", (int)st);
+      if (st != MH_OK) GG_FATAL("MH_RemoveHook failed (%d).", (int)st);
     }
 
     m_target = nullptr;

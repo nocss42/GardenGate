@@ -101,8 +101,7 @@ static void drawTitleBar(HWND hwnd, float dpiScale) {
       ImGui::GetWindowWidth() - (btnW * 3) - spacing * 2 - rightPad, yOffset));
 
   ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.18f, 0.18f, 0.18f, 1));
-  if (ImGui::Button("_", ImVec2(btnW, btnH)))
-    ::ShowWindow(hwnd, SW_MINIMIZE);
+  if (ImGui::Button("_", ImVec2(btnW, btnH))) ::ShowWindow(hwnd, SW_MINIMIZE);
   ImGui::SameLine(0, spacing);
   if (ImGui::Button(::IsZoomed(hwnd) ? "[ ]" : "[]", ImVec2(btnW, btnH))) {
     if (::IsZoomed(hwnd))
@@ -138,12 +137,10 @@ static void drawTabBar(int &currentTab, float dpiScale) {
 
   const char *tabs[] = {"Launcher", "Patcher", "Misc"};
   for (int i = 0; i < 3; ++i) {
-    if (i > 0)
-      ImGui::SameLine();
+    if (i > 0) ImGui::SameLine();
     ImGui::PushStyleColor(ImGuiCol_Button,
                           currentTab == i ? activeColor : inactiveColor);
-    if (ImGui::Button(tabs[i], ImVec2(tabWidth, 0)))
-      currentTab = i;
+    if (ImGui::Button(tabs[i], ImVec2(tabWidth, 0))) currentTab = i;
     ImGui::PopStyleColor();
   }
 
@@ -351,10 +348,8 @@ static void drawLauncherTab(HWND hwnd, float dpiScale) {
         Utils::UI::Status::Show("Failed to launch: " + lr.error, true);
       } else {
         Utils::UI::Status::Show("Launching game...\nArgs: " + args);
-        if (lr.pi.hProcess)
-          CloseHandle(lr.pi.hProcess);
-        if (lr.pi.hThread)
-          CloseHandle(lr.pi.hThread);
+        if (lr.pi.hProcess) CloseHandle(lr.pi.hProcess);
+        if (lr.pi.hThread) CloseHandle(lr.pi.hThread);
       }
     }
   }
@@ -591,8 +586,7 @@ static void drawMiscTab(HWND hwnd, float dpiScale) {
 
   ImGui::SetCursorPosX((safeWidth - totalCreditsWidth) * 0.5f);
   for (size_t i = 0; i < credits.size(); i++) {
-    if (i > 0)
-      ImGui::SameLine(0, nameSpacing);
+    if (i > 0) ImGui::SameLine(0, nameSpacing);
     ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.8f, 1.0f), credits[i].c_str());
   }
 
@@ -670,8 +664,7 @@ static void drawMiscTab(HWND hwnd, float dpiScale) {
         setupStyle(dpiScale);
         save_config(g_config, Utils::GetConfigPath());
       }
-      if (isSelected)
-        ImGui::SetItemDefaultFocus();
+      if (isSelected) ImGui::SetItemDefaultFocus();
     }
     ImGui::EndCombo();
   }

@@ -75,8 +75,7 @@ void Renderer::CleanupDeviceD3D() {
 
 LRESULT WINAPI Renderer::WndProc(HWND hWnd, UINT msg, WPARAM wParam,
                                  LPARAM lParam) {
-  if (ImGui_ImplWin32_WndProcHandler(hWnd, msg, wParam, lParam))
-    return true;
+  if (ImGui_ImplWin32_WndProcHandler(hWnd, msg, wParam, lParam)) return true;
 
   switch (msg) {
   case WM_SIZE:
@@ -103,34 +102,24 @@ LRESULT WINAPI Renderer::WndProc(HWND hWnd, UINT msg, WPARAM wParam,
     bool onTop = pt.y >= rcWindow.top && pt.y < rcWindow.top + borderY;
     bool onBottom = pt.y < rcWindow.bottom && pt.y >= rcWindow.bottom - borderY;
 
-    if (onTop && onLeft)
-      return HTTOPLEFT;
-    if (onTop && onRight)
-      return HTTOPRIGHT;
-    if (onBottom && onLeft)
-      return HTBOTTOMLEFT;
-    if (onBottom && onRight)
-      return HTBOTTOMRIGHT;
-    if (onTop)
-      return HTTOP;
-    if (onBottom)
-      return HTBOTTOM;
-    if (onLeft)
-      return HTLEFT;
-    if (onRight)
-      return HTRIGHT;
+    if (onTop && onLeft) return HTTOPLEFT;
+    if (onTop && onRight) return HTTOPRIGHT;
+    if (onBottom && onLeft) return HTBOTTOMLEFT;
+    if (onBottom && onRight) return HTBOTTOMRIGHT;
+    if (onTop) return HTTOP;
+    if (onBottom) return HTBOTTOM;
+    if (onLeft) return HTLEFT;
+    if (onRight) return HTRIGHT;
 
     break;
   }
 
   case WM_NCCALCSIZE:
-    if (wParam == TRUE)
-      return 0;
+    if (wParam == TRUE) return 0;
     break;
 
   case WM_SYSCOMMAND:
-    if ((wParam & 0xfff0) == SC_KEYMENU)
-      return 0;
+    if ((wParam & 0xfff0) == SC_KEYMENU) return 0;
     break;
 
   case WM_DESTROY:
@@ -191,13 +180,11 @@ void Renderer::Run() {
   float fontSize = 16.0f * dpiScale;
   ImFont *font =
       io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", fontSize);
-  if (!font)
-    io.Fonts->AddFontDefault();
+  if (!font) io.Fonts->AddFontDefault();
   ImGui_ImplDX11_CreateDeviceObjects();
 
   ImGui::StyleColorsDark();
-  if (dpiScale > 1.0f)
-    ImGui::GetStyle().ScaleAllSizes(dpiScale);
+  if (dpiScale > 1.0f) ImGui::GetStyle().ScaleAllSizes(dpiScale);
 
   bool bDone = false;
   while (!bDone) {
@@ -205,11 +192,9 @@ void Renderer::Run() {
     while (::PeekMessage(&msg, nullptr, 0U, 0U, PM_REMOVE)) {
       ::TranslateMessage(&msg);
       ::DispatchMessage(&msg);
-      if (msg.message == WM_QUIT)
-        bDone = true;
+      if (msg.message == WM_QUIT) bDone = true;
     }
-    if (bDone)
-      break;
+    if (bDone) break;
 
     ImGui_ImplDX11_NewFrame();
     ImGui_ImplWin32_NewFrame();

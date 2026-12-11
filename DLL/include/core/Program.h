@@ -24,8 +24,7 @@ public:
     GG::RCON::ShutdownRcon<fb::ITcpSocket, fb::SocketManager>();
     GG::RCON::ShutdownRcon<fb::gw3::ITcpSocket, fb::gw3::SocketManager>();
     GG::Log::shutdown();
-    if (GG::Log::detail::g_console_allocated)
-      FreeConsole();
+    if (GG::Log::detail::g_console_allocated) FreeConsole();
   }
 
   void run() {

@@ -25,8 +25,7 @@ public:
   HookManager &operator=(const HookManager &) = delete;
 
   ~HookManager() noexcept {
-    if (m_initialized)
-      uninitialize();
+    if (m_initialized) uninitialize();
   }
 
   static HookManager &getManager() noexcept {
@@ -35,19 +34,16 @@ public:
   }
 
   void initialize() noexcept {
-    if (m_initialized)
-      return;
+    if (m_initialized) return;
 
     const auto st = ::MH_Initialize();
-    if (st != MH_OK)
-      GG_FATAL("MH_Initialize failed (%d).", (int)st);
+    if (st != MH_OK) GG_FATAL("MH_Initialize failed (%d).", (int)st);
 
     m_initialized = true;
   }
 
   void uninitialize() noexcept {
-    if (!m_initialized)
-      return;
+    if (!m_initialized) return;
 
     disableAll();
     uninstallAll();
@@ -55,15 +51,13 @@ public:
     m_detourToOriginal.clear();
 
     const auto st = ::MH_Uninitialize();
-    if (st != MH_OK)
-      GG_FATAL("MH_Uninitialize failed (%d).", (int)st);
+    if (st != MH_OK) GG_FATAL("MH_Uninitialize failed (%d).", (int)st);
 
     m_initialized = false;
   }
 
   void registerHooks(std::span<const HookTemplate> templates) noexcept {
-    if (!m_initialized)
-      initialize();
+    if (!m_initialized) initialize();
 
     for (const auto &s : templates)
       registerHook(s.target, s.detour, s.enable);
@@ -71,8 +65,7 @@ public:
 
   void registerHook(std::uintptr_t target, void *detour,
                     bool enable_now = true) noexcept {
-    if (!m_initialized)
-      initialize();
+    if (!m_initialized) initialize();
     if (!detour || !target)
       GG_FATAL("registerHook called with null target/detour.");
 
@@ -81,8 +74,7 @@ public:
 
     e->hook = Hook{target, detour, reinterpret_cast<void **>(&e->original)};
     e->hook.install();
-    if (enable_now)
-      e->hook.enable();
+    if (enable_now) e->hook.enable();
 
     m_detourToOriginal.emplace(detour, &e->original);
     m_entries.emplace_back(std::move(e));

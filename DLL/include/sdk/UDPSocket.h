@@ -44,8 +44,7 @@ public:
   }
 
   bool Send(uint8_t *buffer, int size, unsigned int flags = 0) override {
-    if (!m_peerValid)
-      return false;
+    if (!m_peerValid) return false;
 
     const sockaddr *addr =
         reinterpret_cast<const sockaddr *>(m_peerAddress.data());
@@ -98,8 +97,7 @@ public:
   ISocketAddress PeerAddress() const override { return m_peerAddress; }
 
   bool SetDefaultPacketInfo(typename InterfaceT::PacketInfo *info) override {
-    if (!info)
-      return false;
+    if (!info) return false;
     info->minSize = 1;
     info->maxSize = 1264;
     info->recommendedSize = info->maxSize;
@@ -111,12 +109,10 @@ public:
   bool BlockingMode() const override { return m_blocking; }
 
   bool SetBlockingMode(__int64 blocking) override {
-    if (m_socket == INVALID_SOCKET)
-      return false;
+    if (m_socket == INVALID_SOCKET) return false;
 
     u_long mode = blocking ? 0 : 1;
-    if (::ioctlsocket(m_socket, FIONBIO, &mode) != 0)
-      return false;
+    if (::ioctlsocket(m_socket, FIONBIO, &mode) != 0) return false;
 
     m_blocking = blocking != 0;
     return true;
@@ -172,8 +168,7 @@ public:
     Close();
 
     m_socket = ::socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-    if (m_socket == INVALID_SOCKET)
-      return false;
+    if (m_socket == INVALID_SOCKET) return false;
 
     return SetBlockingMode(blocking);
   }

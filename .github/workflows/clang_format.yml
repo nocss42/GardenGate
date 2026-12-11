@@ -6,21 +6,34 @@ on:
   workflow_dispatch:
 
 jobs:
-  format:
+  apply-clang-format:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
       - name: Install clang-format
         run: sudo apt-get update && sudo apt-get install -y clang-format
 
-      - name: Apply clang-format
+      - name: Run clang-format
         run: |
-          find . -type f \( -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.hpp' -o -name '*.cc' -o -name '*.hh' \) \
-            -exec clang-format -i {} +
+          find DLL/src \
+               DLL/include \
+               Launcher/src \
+               -type f \( \
+                 -name "*.cpp" -o \
+                 -name "*.hpp" -o \
+                 -name "*.h" \
+               \) -exec clang-format -i {} +
 
-      - name: Commit changes
-        uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          commit_message: "style: apply clang-format"
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          # Only commit if there are changes
+          git diff --cached --quiet || git commit -m "Apply clang-format"
+          git push

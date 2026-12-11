@@ -55,8 +55,7 @@ struct VectorRange {
   void **end = nullptr;
 
   size_t size() const {
-    if (!begin || !end || end < begin)
-      return 0;
+    if (!begin || !end || end < begin) return 0;
     return static_cast<size_t>(end - begin);
   }
 
@@ -75,8 +74,7 @@ inline bool nameEquals(const std::string &lhs, const std::string &rhs) {
 }
 
 inline std::string readFixedString(const void *ptr, size_t maxLength) {
-  if (!ptr)
-    return {};
+  if (!ptr) return {};
   const char *chars = static_cast<const char *>(ptr);
   size_t length = 0;
   while (length < maxLength && chars[length] != '\0')
@@ -86,8 +84,7 @@ inline std::string readFixedString(const void *ptr, size_t maxLength) {
 
 inline VectorRange getVector(uintptr_t owner, size_t offset) {
   VectorRange range;
-  if (!owner)
-    return range;
+  if (!owner) return range;
   uintptr_t vector = owner + offset;
   range.begin = *reinterpret_cast<void ***>(vector);
   range.end = *reinterpret_cast<void ***>(vector + sizeof(void *));
@@ -106,8 +103,7 @@ inline EastlString makeEastlString(char *buffer, size_t capacity,
 inline void setFbString(FbString &out, const std::string &value,
                         uintptr_t setFn, uintptr_t emptyChars) {
   out.chars = reinterpret_cast<char *>(emptyChars);
-  if (value.empty())
-    return;
+  if (value.empty()) return;
   using SetFn = FbString *(*)(FbString *, const char *, unsigned int);
   reinterpret_cast<SetFn>(setFn)(&out, value.c_str(),
                                  static_cast<unsigned int>(value.size()));
@@ -363,9 +359,13 @@ char NetworkEnginePeerInit(intptr_t inst, __int64 crypto,
                     debug, voice, live);
 }
 
-void __fastcall ClientInactivityTimer(intptr_t, float) { return; }
+void __fastcall ClientInactivityTimer(intptr_t, float) {
+  return;
+}
 
-char *GetPlayerName() { return GetOptionParameter("name", "Player", 0); }
+char *GetPlayerName() {
+  return GetOptionParameter("name", "Player", 0);
+}
 
 // ---------------------------------------------------------------------------
 // Engine actions
@@ -377,8 +377,7 @@ static void disconnectEnginePlayer(const GG::Actions::EngineAction &action,
 
   uintptr_t context =
       *reinterpret_cast<uintptr_t *>(offsets::gw1::g_ServerGameContext);
-  if (!context)
-    return;
+  if (!context) return;
   uintptr_t manager = *reinterpret_cast<uintptr_t *>(context + 0x98);
   auto players = GG::EngineDetail::getVector(manager, 0x260);
 
@@ -433,22 +432,18 @@ static void engineSay(const GG::Actions::EngineAction &action) {
   if (scope == "player" && !action.target.empty()) {
     uintptr_t context =
         *reinterpret_cast<uintptr_t *>(offsets::gw1::g_ServerGameContext);
-    if (!context)
-      return;
+    if (!context) return;
     uintptr_t manager = *reinterpret_cast<uintptr_t *>(context + 0x98);
     auto players = GG::EngineDetail::getVector(manager, 0x260);
     for (size_t i = 0; i < players.size(); ++i) {
       void *player = players.at(i);
-      if (!player)
-        continue;
+      if (!player) continue;
       const char *name =
           *reinterpret_cast<const char **>(static_cast<char *>(player) + 0x18);
-      if (!name || !GG::EngineDetail::nameEquals(name, action.target))
-        continue;
+      if (!name || !GG::EngineDetail::nameEquals(name, action.target)) continue;
 
       void *peer = *reinterpret_cast<void **>(context + 0x90);
-      if (!peer)
-        return;
+      if (!peer) return;
       void *connection = reinterpret_cast<ConnectionForPlayerFn>(
           offsets::gw1::fn_ServerPeerConnectionForPlayer)(peer, player);
       if (connection)
@@ -464,18 +459,15 @@ static void engineSay(const GG::Actions::EngineAction &action) {
 
   uintptr_t context =
       *reinterpret_cast<uintptr_t *>(offsets::gw1::g_ServerGameContext);
-  if (!context)
-    return;
+  if (!context) return;
   void *peer = *reinterpret_cast<void **>(context + 0x90);
-  if (!peer)
-    return;
+  if (!peer) return;
   reinterpret_cast<SendMessageFn>(offsets::gw1::fn_ServerPeerSendMessage)(peer,
                                                                           msg);
 }
 
 static void loadLevel(const GG::Actions::EngineAction &action) {
-  if (action.mapFileName.empty())
-    return;
+  if (action.mapFileName.empty()) return;
 
   const std::string mode = action.gameMode.empty() ? "Coop0" : action.gameMode;
   const std::string inclusion =
@@ -524,16 +516,13 @@ void MessageManagerDispatchMessage(void *inst, Message *message) {
 
   executeEngineActions();
 
-  if (!message)
-    return trampoline(inst, message);
+  if (!message) return trampoline(inst, message);
 
   auto *type = message->getType();
-  if (!type || !type->typeInfoData)
-    return trampoline(inst, message);
+  if (!type || !type->typeInfoData) return trampoline(inst, message);
 
   const char *name = type->getName();
-  if (!name)
-    return trampoline(inst, message);
+  if (!name) return trampoline(inst, message);
 
   GG_LOG(GG::LogLevel::DebugPlusPlus, "[Message] %s, type: %d, category: %d",
          name, message->type, message->category);
@@ -566,8 +555,7 @@ void MessageManagerDispatchMessage(void *inst, Message *message) {
                         : (playerInfo.teamId == 2) ? "Zombies"
                                                    : "Neutral";
       auto rcon = GG::RCON::GetRconServer<fb::ITcpSocket, fb::SocketManager>();
-      if (rcon)
-        rcon->registerPlayer(playerInfo);
+      if (rcon) rcon->registerPlayer(playerInfo);
     } else {
       GG_LOG(GG::LogLevel::Info, "[SERVER] Someone has joined.");
     }
@@ -581,8 +569,7 @@ void MessageManagerDispatchMessage(void *inst, Message *message) {
              msg->m_player->m_name);
 
       auto rcon = GG::RCON::GetRconServer<fb::ITcpSocket, fb::SocketManager>();
-      if (rcon)
-        rcon->unregisterPlayer(msg->m_player->m_name);
+      if (rcon) rcon->unregisterPlayer(msg->m_player->m_name);
     } else {
       GG_LOG(GG::LogLevel::Info, "[SERVER] Someone has left.");
     }
@@ -677,13 +664,11 @@ inline bool EmptyEbxAsset(std::vector<std::uint8_t> &buffer,
     return Read32(data,
                   classes + static_cast<std::size_t>(Read16(data, entry)) * 16);
   };
-  if (classOf(objects) != rootClass)
-    return false;
+  if (classOf(objects) != rootClass) return false;
 
   for (std::uint32_t i = 0; i < objectCount; i++) {
     const auto entry = objects + static_cast<std::size_t>(i) * 4;
-    if (classOf(entry) != rootClass)
-      std::memset(data + entry + 2, 0, 2);
+    if (classOf(entry) != rootClass) std::memset(data + entry + 2, 0, 2);
   }
 
   for (std::uint32_t i = 0; i < arrayCount; i++)
@@ -956,7 +941,9 @@ char NetworkEnginePeerInit(intptr_t inst, __int64 crypto,
   return trampoline(inst, crypto, socketManager, address, titleId, versionId);
 }
 
-char *GetPlayerName() { return GetOptionParameter("name", "Player", 0); }
+char *GetPlayerName() {
+  return GetOptionParameter("name", "Player", 0);
+}
 
 // ---------------------------------------------------------------------------
 // Engine actions (executed on the game thread)
@@ -968,15 +955,13 @@ static void disconnectEnginePlayer(const GG::Actions::EngineAction &action,
 
   uintptr_t context =
       *reinterpret_cast<uintptr_t *>(offsets::gw2::g_ServerGameContext);
-  if (!context)
-    return;
+  if (!context) return;
   uintptr_t manager = *reinterpret_cast<uintptr_t *>(context + 0xA0);
   auto players = GG::EngineDetail::getVector(manager, 0x268);
 
   for (size_t i = 0; i < players.size(); ++i) {
     void *player = players.at(i);
-    if (!player)
-      continue;
+    if (!player) continue;
     if (*reinterpret_cast<int64_t *>(static_cast<char *>(player) + 0x1398) & 1)
       continue;
 
@@ -1025,22 +1010,18 @@ static void engineSay(const GG::Actions::EngineAction &action) {
   if (scope == "player" && !action.target.empty()) {
     uintptr_t context =
         *reinterpret_cast<uintptr_t *>(offsets::gw2::g_ServerGameContext);
-    if (!context)
-      return;
+    if (!context) return;
     uintptr_t manager = *reinterpret_cast<uintptr_t *>(context + 0xA0);
     auto players = GG::EngineDetail::getVector(manager, 0x268);
     for (size_t i = 0; i < players.size(); ++i) {
       void *player = players.at(i);
-      if (!player)
-        continue;
+      if (!player) continue;
       const char *name =
           *reinterpret_cast<const char **>(static_cast<char *>(player) + 0x18);
-      if (!name || !GG::EngineDetail::nameEquals(name, action.target))
-        continue;
+      if (!name || !GG::EngineDetail::nameEquals(name, action.target)) continue;
 
       void *peer = *reinterpret_cast<void **>(context + 0x98);
-      if (!peer)
-        return;
+      if (!peer) return;
       void *connection = reinterpret_cast<ConnectionForPlayerFn>(
           offsets::gw2::fn_ServerPeerConnectionForPlayer)(peer, player);
       if (connection)
@@ -1056,19 +1037,16 @@ static void engineSay(const GG::Actions::EngineAction &action) {
 
   uintptr_t context =
       *reinterpret_cast<uintptr_t *>(offsets::gw2::g_ServerGameContext);
-  if (!context)
-    return;
+  if (!context) return;
   void *peer = *reinterpret_cast<void **>(context + 0x98);
-  if (!peer)
-    return;
+  if (!peer) return;
   using PeerSendFn = void (*)(void *, void *, void *);
   reinterpret_cast<PeerSendFn>(offsets::gw2::fn_ServerPeerSendMessage)(
       peer, msg, nullptr);
 }
 
 static void loadLevel(const GG::Actions::EngineAction &action) {
-  if (action.mapFileName.empty())
-    return;
+  if (action.mapFileName.empty()) return;
 
   const std::string mode =
       action.gameMode.empty() ? "FreeRoam" : action.gameMode;
@@ -1133,16 +1111,13 @@ void MessageManagerExecuteMessage(void *inst, Message *message) {
 
   executeEngineActions();
 
-  if (!message)
-    return trampoline(inst, message);
+  if (!message) return trampoline(inst, message);
 
   auto *type = message->getType();
-  if (!type || !type->typeInfoData)
-    return trampoline(inst, message);
+  if (!type || !type->typeInfoData) return trampoline(inst, message);
 
   const char *name = type->getName();
-  if (!name)
-    return trampoline(inst, message);
+  if (!name) return trampoline(inst, message);
 
   GG_LOG(GG::LogLevel::DebugPlusPlus,
          "[Message] %s, type: %d, category: %d, playerId: %d", name,
@@ -1189,8 +1164,7 @@ void MessageManagerExecuteMessage(void *inst, Message *message) {
              msg->m_player->m_name);
 
       auto rcon = GG::RCON::GetRconServer<fb::ITcpSocket, fb::SocketManager>();
-      if (rcon)
-        rcon->unregisterPlayer(msg->m_player->m_name);
+      if (rcon) rcon->unregisterPlayer(msg->m_player->m_name);
     } else {
       GG_LOG(GG::LogLevel::Info, "[SERVER] Someone has left.");
     }
@@ -1205,9 +1179,13 @@ void MessageManagerExecuteMessage(void *inst, Message *message) {
   trampoline(inst, message);
 }
 
-int getPlatformDataType(char *) { return 1; }
+int getPlatformDataType(char *) {
+  return 1;
+}
 
-int getBackendType(ServerSpawnInfo *) { return Backend_Local; }
+int getBackendType(ServerSpawnInfo *) {
+  return Backend_Local;
+}
 } // namespace gw2
 
 // ============================================================================
@@ -1274,8 +1252,7 @@ void initSettings() {
   gameModeSettings->SocialHUBSkipStationTutorials = true;
   gameModeSettings->SocialHUBSkipLandingPage = true;
   auto hubSeason = GetOptionParameter("GameModeSettings.ForceHUBSeason", "", 0);
-  if (hubSeason[0] != '\0')
-    gameModeSettings->ForceHUBSeason = atoi(hubSeason);
+  if (hubSeason[0] != '\0') gameModeSettings->ForceHUBSeason = atoi(hubSeason);
 }
 
 intptr_t ServerStart(intptr_t inst, ServerSpawnInfo &info,
@@ -1544,8 +1521,7 @@ char gameSimInit(fb::Main *inst, intptr_t info) {
 // Engine actions (executed on the game thread)
 // ---------------------------------------------------------------------------
 static uintptr_t getBfnServer() {
-  if (s_bfnServer)
-    return s_bfnServer;
+  if (s_bfnServer) return s_bfnServer;
   return *reinterpret_cast<uintptr_t *>(offsets::gw3::g_ServerGameContext);
 }
 
@@ -1555,10 +1531,8 @@ static uintptr_t getBfnContext() {
 
 static std::string gameModeFromStartPoint(const std::string &startPoint) {
   const std::string point = GG::EngineDetail::toLower(startPoint);
-  if (point.find("socialspace") != std::string::npos)
-    return "Mode_SocialSpace";
-  if (point.find("freeroam") != std::string::npos)
-    return "FreeRoam";
+  if (point.find("socialspace") != std::string::npos) return "Mode_SocialSpace";
+  if (point.find("freeroam") != std::string::npos) return "FreeRoam";
   if (point.find("teamelimination") != std::string::npos)
     return "Mode_Competitive_8";
   if (point.find("coop_ops_garden") != std::string::npos)
@@ -1597,8 +1571,7 @@ static void disconnectEnginePlayer(const GG::Actions::EngineAction &action,
 
   for (size_t i = 0; i < players.size(); ++i) {
     void *player = players.at(i);
-    if (!player)
-      continue;
+    if (!player) continue;
     const bool ai =
         *reinterpret_cast<bool *>(static_cast<char *>(player) + 0x48);
 
@@ -1627,8 +1600,7 @@ static void disconnectEnginePlayer(const GG::Actions::EngineAction &action,
 }
 
 static void loadLevel(const GG::Actions::EngineAction &action) {
-  if (action.mapFileName.empty())
-    return;
+  if (action.mapFileName.empty()) return;
   if (!getBfnServer()) {
     GG_LOG(GG::LogLevel::Warning,
            "[EngineAction] BFN server instance unavailable");
@@ -1661,8 +1633,7 @@ static void loadLevel(const GG::Actions::EngineAction &action) {
 
 static void restartLevel() {
   uintptr_t server = getBfnServer();
-  if (!server)
-    return;
+  if (!server) return;
   uintptr_t currentLevel = *reinterpret_cast<uintptr_t *>(server + 0xC8);
   if (!currentLevel) {
     GG_LOG(GG::LogLevel::Warning,
@@ -1785,8 +1756,7 @@ void MessageManagerDispatchMessage(void *inst, Message *message) {
     playerInfo.name = msg->m_name;
     auto rcon =
         GG::RCON::GetRconServer<fb::gw3::ITcpSocket, fb::gw3::SocketManager>();
-    if (rcon)
-      rcon->registerPlayer(playerInfo);
+    if (rcon) rcon->registerPlayer(playerInfo);
   }
 
   if (name != nullptr &&
@@ -1799,8 +1769,7 @@ void MessageManagerDispatchMessage(void *inst, Message *message) {
 
       auto rcon = GG::RCON::GetRconServer<fb::gw3::ITcpSocket,
                                           fb::gw3::SocketManager>();
-      if (rcon)
-        rcon->unregisterPlayer(msg->m_player->m_name);
+      if (rcon) rcon->unregisterPlayer(msg->m_player->m_name);
     } else {
       GG_LOG(GG::LogLevel::Info, "[SERVER] Someone has left.");
     }

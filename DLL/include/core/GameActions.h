@@ -61,8 +61,7 @@ inline void drainFor(ActionGame game,
   while (!pending.empty()) {
     EngineAction action = std::move(pending.front());
     pending.pop();
-    if (action.game == game)
-      execute(action);
+    if (action.game == game) execute(action);
   }
 }
 

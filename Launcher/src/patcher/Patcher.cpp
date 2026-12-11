@@ -40,8 +40,7 @@ bool XdeltaPatch(const fs::path &target, const fs::path &patchFile,
   std::string backupPath = target.string() + BACKUP;
   std::string tempPath = target.string() + PATCHED;
 
-  if (!Utils::FileUtil::copy(target.string(), backupPath, err))
-    return false;
+  if (!Utils::FileUtil::copy(target.string(), backupPath, err)) return false;
 
   if (!run_xdelta(target.string(), patchFile.string(), tempPath, err)) {
     Utils::FileUtil::remove(backupPath); // Rollback backup on fail
@@ -58,20 +57,16 @@ bool XdeltaPatch(const fs::path &target, const fs::path &patchFile,
 bool RestoreFromExtension(const fs::path &target, const std::string &ext,
                           std::string &err) {
   std::string backup = target.string() + ext;
-  if (!fs::exists(backup))
-    return true;
+  if (!fs::exists(backup)) return true;
 
-  if (fs::exists(target))
-    Utils::FileUtil::remove(target.string());
+  if (fs::exists(target)) Utils::FileUtil::remove(target.string());
   return Utils::FileUtil::move_replace(backup, target.string(), err);
 }
 
 void DisableFile(const fs::path &target, std::string &err) {
-  if (!fs::exists(target))
-    return;
+  if (!fs::exists(target)) return;
   std::string disabled = target.string() + DISABLED_DLL;
-  if (fs::exists(disabled))
-    Utils::FileUtil::remove(disabled);
+  if (fs::exists(disabled)) Utils::FileUtil::remove(disabled);
   Utils::FileUtil::move_replace(target.string(), disabled, err);
 }
 
@@ -104,17 +99,14 @@ bool InjectDinput8(const fs::path &gameDir, const std::string &dllSource,
 }
 
 bool IsFrostbitePatched(const std::string &gamePath) {
-  if (gamePath.empty() || !fs::exists(gamePath))
-    return false;
-  if (!fs::exists(gamePath + BACKUP))
-    return false;
+  if (gamePath.empty() || !fs::exists(gamePath)) return false;
+  if (!fs::exists(gamePath + BACKUP)) return false;
   return fs::exists(fs::path(gamePath).parent_path() / "dinput8.dll");
 }
 } // namespace
 
 bool Patcher::IsGW1Patched(const std::string &gamePath) {
-  if (gamePath.empty() || !fs::exists(gamePath))
-    return false;
+  if (gamePath.empty() || !fs::exists(gamePath)) return false;
   return fs::exists(fs::path(gamePath).parent_path() / "dinput8.dll");
 }
 
@@ -170,10 +162,8 @@ bool Patcher::AutoPatchGW2(const std::string &gamePath,
 
   fs::path gameDir = fs::path(gamePath).parent_path();
 
-  if (!InjectDinput8(gameDir, dllFile, errorMessage))
-    return false;
-  if (!XdeltaPatch(gamePath, patchFile, errorMessage, true))
-    return false;
+  if (!InjectDinput8(gameDir, dllFile, errorMessage)) return false;
+  if (!XdeltaPatch(gamePath, patchFile, errorMessage, true)) return false;
 
   DisableEAServices(gameDir, errorMessage);
   return true;
@@ -188,12 +178,10 @@ bool Patcher::RestoreGW2(const std::string &gamePath,
 
   fs::path gameDir = fs::path(gamePath).parent_path();
 
-  if (!RestoreFromExtension(gamePath, BACKUP, errorMessage))
-    return false;
+  if (!RestoreFromExtension(gamePath, BACKUP, errorMessage)) return false;
 
   fs::path dllPath = gameDir / "dinput8.dll";
-  if (fs::exists(dllPath))
-    Utils::FileUtil::remove(dllPath.string());
+  if (fs::exists(dllPath)) Utils::FileUtil::remove(dllPath.string());
 
   RestoreEAServices(gameDir, errorMessage);
   return true;
@@ -219,8 +207,7 @@ bool Patcher::AutoPatchBFN(const std::string &gamePath,
   fs::path gameDir = fs::path(gamePath).parent_path();
   fs::path pDir = fs::path(patchesDir);
 
-  if (!InjectDinput8(gameDir, dllFile, errorMessage))
-    return false;
+  if (!InjectDinput8(gameDir, dllFile, errorMessage)) return false;
 
   if (!XdeltaPatch(gamePath, pDir / "PVZBattleforNeighborville.exe.xdelta",
                    errorMessage, true))
@@ -253,12 +240,10 @@ bool Patcher::RestoreBFN(const std::string &gamePath,
 
   fs::path gameDir = fs::path(gamePath).parent_path();
 
-  if (!RestoreFromExtension(gamePath, BACKUP, errorMessage))
-    return false;
+  if (!RestoreFromExtension(gamePath, BACKUP, errorMessage)) return false;
 
   fs::path dllPath = gameDir / "dinput8.dll";
-  if (fs::exists(dllPath))
-    Utils::FileUtil::remove(dllPath.string());
+  if (fs::exists(dllPath)) Utils::FileUtil::remove(dllPath.string());
 
   RestoreFromExtension(gameDir / "Core" / "Activation.dll", BACKUP,
                        errorMessage);

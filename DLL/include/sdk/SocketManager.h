@@ -17,21 +17,17 @@ namespace fb {
 namespace detail {
 inline bool parse_ipv4_and_port(const char *in, std::string_view &out_ip,
                                 std::uint16_t &out_port) noexcept {
-  if (!in)
-    return false;
+  if (!in) return false;
 
   std::string_view s(in);
   const auto colon = s.find(':');
 
   out_ip = (colon == std::string_view::npos) ? s : s.substr(0, colon);
-  if (out_ip.empty())
-    out_ip = "0.0.0.0";
-  if (colon == std::string_view::npos)
-    return false;
+  if (out_ip.empty()) out_ip = "0.0.0.0";
+  if (colon == std::string_view::npos) return false;
 
   const auto port_sv = s.substr(colon + 1);
-  if (port_sv.empty())
-    return false;
+  if (port_sv.empty()) return false;
 
   unsigned port_u = 0;
   auto [ptr, ec] = std::from_chars(port_sv.data(),
@@ -72,11 +68,9 @@ public:
   void Destroy() override {
     GG_LOG(GG::LogLevel::Debug, "Destroyed SocketManager");
     for (auto *s : m_sockets)
-      if (s)
-        s->Close();
+      if (s) s->Close();
     for (auto *s : m_tcpSockets)
-      if (s)
-        s->Close();
+      if (s) s->Close();
     delete this;
   }
 
