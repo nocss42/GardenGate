@@ -1,0 +1,203 @@
+name: Build XDelta (Steam)
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  build-xdelta:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - game: gw2
+            app: "1237950"
+            depot: "1237951"
+            manifest: "7070488967713694847"
+            files: |
+              GW2.Main_Win64_Retail.exe
+
+          - game: bfn
+            app: "1262240"
+            depot: "1262241"
+            manifest: "8124759833120741594"
+            files: |
+              __Installer/Cleanup.dat
+              __Installer/Cleanup.exe
+              __Installer/installerdata.xml
+              __Installer/InstallLog.txt
+              __Installer/Touchup.dat
+              __Installer/Touchup.exe
+              Core/Activation.dll
+              Core/Activation64.dll
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: true
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl unzip xdelta3 git
+
+      - name: Install DepotDownloader
+        run: |
+          mkdir -p "$HOME/depotdownloader"
+          cd "$HOME/depotdownloader"
+
+          curl -fsSL \
+            https://github.com/SteamRE/DepotDownloader/releases/latest/download/DepotDownloader-linux-x64.zip \
+            -o depotdownloader.zip
+
+          unzip -o depotdownloader.zip
+          chmod +x DepotDownloader
+
+      - name: Configure file list
+        env:
+          FILES: ${{ matrix.files }}
+        run: |
+          printf '%s\n' "$FILES" | sed '/^[[:space:]]*#/d; /^[[:space:]]*$/d' \
+            > "$HOME/depotdownloader/files.txt"
+
+          cat "$HOME/depotdownloader/files.txt"
+
+      - name: Initialize DepotDownloader authentication
+        env:
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+        run: |
+          echo "::add-mask::$STEAM_USERNAME"
+
+          cd "$HOME/depotdownloader"
+
+          ./DepotDownloader \
+            -app "${{ matrix.app }}" \
+            -depot "${{ matrix.depot }}" \
+            -username "$STEAM_USERNAME" \
+            -remember-password || true
+
+      - name: Restore DepotDownloader authentication
+        env:
+          STEAM_CONFIG: ${{ secrets.STEAM_CONFIG }}
+        run: |
+          ISOLATED_STORAGE_DIR=$(find "$HOME/.local/share/IsolatedStorage" \
+            -type d -path '*/Url.*/AssemFiles' -print -quit)
+
+          if [ -z "$ISOLATED_STORAGE_DIR" ]; then
+            echo "DepotDownloader IsolatedStorage directory was not created."
+            exit 1
+          fi
+
+          if [ -z "$STEAM_CONFIG" ]; then
+            echo "STEAM_CONFIG secret is empty."
+            exit 1
+          fi
+
+          printf '%s' "$STEAM_CONFIG" | base64 -d \
+            > "$ISOLATED_STORAGE_DIR/account.config"
+
+      - name: Download latest game version
+        env:
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+        run: |
+          echo "::add-mask::$STEAM_USERNAME"
+
+          mkdir -p "$HOME/game_latest"
+
+          cd "$HOME/depotdownloader"
+
+          ./DepotDownloader \
+            -app "${{ matrix.app }}" \
+            -depot "${{ matrix.depot }}" \
+            -username "$STEAM_USERNAME" \
+            -remember-password \
+            -filelist files.txt \
+            -dir "$HOME/game_latest"
+
+      - name: Download target game version
+        env:
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+        run: |
+          echo "::add-mask::$STEAM_USERNAME"
+
+          mkdir -p "$HOME/game_target"
+
+          cd "$HOME/depotdownloader"
+
+          ./DepotDownloader \
+            -app "${{ matrix.app }}" \
+            -depot "${{ matrix.depot }}" \
+            -manifest "${{ matrix.manifest }}" \
+            -username "$STEAM_USERNAME" \
+            -remember-password \
+            -filelist files.txt \
+            -dir "$HOME/game_target"
+
+      - name: Generate and verify XDelta patches
+        run: |
+          PATCH_DIR="$GITHUB_WORKSPACE/Launcher/patches/${{ matrix.game }}"
+          VERIFY_FILE="$HOME/xdelta_verify.bin"
+
+          # Remove stale patches.
+          if [ -d "$PATCH_DIR" ]; then
+            find "$PATCH_DIR" -type f -name '*.xdelta' -delete
+            find "$PATCH_DIR" -mindepth 1 -type d -empty -delete
+          fi
+
+          mkdir -p "$PATCH_DIR"
+
+          while IFS= read -r -d '' TARGET_FILE; do
+            RELATIVE_PATH="${TARGET_FILE#"$HOME/game_target"/}"
+            LATEST_FILE="$HOME/game_latest/$RELATIVE_PATH"
+
+            [ -f "$LATEST_FILE" ] || continue
+
+            if cmp -s "$TARGET_FILE" "$LATEST_FILE"; then
+              continue
+            fi
+
+            PATCH_FILE="$PATCH_DIR/$RELATIVE_PATH.xdelta"
+            mkdir -p "$(dirname "$PATCH_FILE")"
+
+            echo "Generating XDelta: $RELATIVE_PATH"
+
+            # Latest version is the source; pinned version is the target.
+            # Disable secondary compression for launcher compatibility.
+            xdelta3 -e -S none -s \
+              "$LATEST_FILE" \
+              "$TARGET_FILE" \
+              "$PATCH_FILE"
+
+            # Verify that the patch reproduces the pinned version.
+            if ! xdelta3 -d -f -s \
+              "$LATEST_FILE" \
+              "$PATCH_FILE" \
+              "$VERIFY_FILE" || \
+              ! cmp -s "$VERIFY_FILE" "$TARGET_FILE"; then
+
+              echo "Patch verification failed: $RELATIVE_PATH"
+              exit 1
+            fi
+
+          done < <(find "$HOME/game_target" -type f -print0)
+
+          rm -f "$VERIFY_FILE"
+
+          echo "Generated patches:"
+          find "$PATCH_DIR" -type f -name '*.xdelta' -print
+
+      - name: Commit generated patches
+        run: |
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+
+          git add -A "Launcher/patches/${{ matrix.game }}/"
+
+          if ! git diff --cached --quiet; then
+            git commit -m "build: update ${{ matrix.game }} xdelta patches"
+            git push
+          else
+            echo "No new patches to commit."
+          fi
