@@ -743,7 +743,11 @@ static void drawMiscTab(HWND hwnd, float dpiScale)
 
     if (Utils::UI::CenteredButton("Source Code", 220 * dpiScale, dpiScale))
     {
+#ifdef SOURCE_URL
+        ShellExecuteA(hwnd, "open", SOURCE_URL, NULL, NULL, SW_SHOWNORMAL);
+#else
         ShellExecuteA(hwnd, "open", "https://github.com/nocss42/GardenGate", NULL, NULL, SW_SHOWNORMAL);
+#endif
     }
 
     drawStatusMessage(dpiScale);

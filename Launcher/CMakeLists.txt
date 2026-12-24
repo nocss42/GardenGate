@@ -21,6 +21,18 @@ execute_process(
     ERROR_QUIET
 )
 
+execute_process(
+    COMMAND git remote get-url origin
+    OUTPUT_VARIABLE GIT_ORIGIN
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET
+)
+
+# The "Source Code" button opens whatever the remote is, unchanged.
+if(NOT GIT_ORIGIN)
+    set(GIT_ORIGIN "unknown")
+endif()
+
 if(NOT GIT_HASH)
     set(GIT_HASH "unknown")
 endif()
@@ -121,6 +133,7 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
     _CRT_SECURE_NO_WARNINGS
     GIT_HASH="${GIT_HASH}"
     GIT_DATE="${GIT_DATE}"
+    SOURCE_URL="${GIT_ORIGIN}"
 )
 
 # ============================================================
