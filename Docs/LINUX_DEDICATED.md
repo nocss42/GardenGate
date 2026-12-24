@@ -36,11 +36,11 @@ Copy `auth.toml` into `Container` folder inside the repository.
 On the machine that will host the dedicated server, execute the following commands individually:
 
 ```sh
-mkdir -p $HOME/Games/GardenGate
+mkdir -p $HOME/Games/gardengate
 git clone https://github.com/nocss42/GardenGate $HOME/Projects/GardenGate
 cd $HOME/Projects/GardenGate/Container
 vim auth.toml   # Paste the contents from your main machine
-podman build --no-cache -t gardengate:latest .
+podman build -t gardengate:latest .
 ```
 
 ### Running the Container
@@ -49,28 +49,20 @@ Run the container with:
 
 ```sh
 podman run --replace -it \
-  --name gardengate \
-  --userns=keep-id \
-  -v "$HOME/Games/GardenGate:/home/maxima/Games:rw" \
-  --device /dev/dri \
-  -p 25200:25200/tcp \
-  -p 25200:25200/udp \
-  -p 27200:27200/tcp \
-  -p 27200:27200/udp \
-  -p 27260:27260/tcp \
-  -p 27260:27260/udp \
-  --security-opt seccomp=unconfined \
-  gardengate:latest
-```
-
-Type exit once it gets into a shell.
-
-Start the container by running
-
-```sh
-podman start -ai gardengate
-# or if you've already started it
-podman attach gardengate
+		--name gardengate \
+		--user 1001:1001 \
+		--userns=keep-id:uid=1001,gid=1001 \
+		-v "$HOME/Games/gardengate:/home/gardengate/Games:rw" \
+		-v "$HOME/Games/gardengate:/home/gardengate/.local/share:rw" \
+		--device /dev/dri \
+		-p 25200:25200/tcp \
+		-p 25200:25200/udp \
+        -p 27200:27200/tcp \
+		-p 27200:27200/udp \
+        -p 27260:27260/tcp \
+		-p 27260:27260/udp \
+		localhost/gardengate:latest \
+		bash
 ```
 
 ### Game Directory
@@ -178,10 +170,6 @@ export PROTON_ENABLE_WAYLAND=1
 export PROTONPATH=/path/to/cachyosproton or GE-Proton
 umu-run taskmgr # run frosty through taskmgr as otherwise it'll not run with waypipe
 ```
-
-Don't forget to load the mods in this order;
-
-<img src="./Assets/load_order.webp" />
 
 To start modded server, inside the container run;
 ```sh
