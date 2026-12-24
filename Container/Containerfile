@@ -115,6 +115,12 @@ RUN mkdir -p \
     "$HOME/Games/bfn" \
     "$HOME/Games/bfn_pfx"
 
+# Install GardenGate
+RUN curl -fL https://github.com/nocss42/GardenGate/releases/latest/download/GardenGate.zip \
+      -o "$HOME/Games/GardenGate.zip" \
+    && unzip "$HOME/Games/GardenGate.zip" -d "$HOME/Games" \
+    && rm -f "$HOME/Games/GardenGate.zip"
+
 # Script
 COPY --chown=gardengate:gardengate --chmod=755 maxima.sh /home/gardengate/maxima.sh
 

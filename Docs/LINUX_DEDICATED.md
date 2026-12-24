@@ -87,10 +87,6 @@ wlheadless-run -c cage -- $HOME/maxima.sh
 Patch the game by running;
 
 ```sh
-rm ~/.local/share/maxima/download_queue.json # this file doesn't get deleted sometimes so gotta make sure it is
-curl -L https://github.com/nocss42/GardenGate/releases/latest/download/GardenGate.zip \
-     -o $HOME/Games/GardenGate.zip
-unzip $HOME/Games/GardenGate.zip -d $HOME/Games/GardenGate
 wlheadless-run -c cage -- umu-run $HOME/Games/GardenGate/GardenGate_Launcher.exe -patch gw2 $HOME/Games/gw2
 ```
 

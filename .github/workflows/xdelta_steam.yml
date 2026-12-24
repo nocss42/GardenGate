@@ -1,4 +1,4 @@
-name: Build XDelta (Steam)
+name: (WIP) Build XDelta (Steam)
 
 on:
   workflow_dispatch:
