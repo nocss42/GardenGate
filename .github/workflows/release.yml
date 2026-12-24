@@ -43,16 +43,16 @@ jobs:
 
       - name: Package GardenGate
         run: |
-          mkdir -p package
+          mkdir -p package/GardenGate
 
-          find artifacts -type f -exec cp {} package/ \;
+          find artifacts -type f -exec cp {} package/GardenGate/ \;
 
           if [ -d Launcher/patches ]; then
-            cp -r Launcher/patches package/
+            cp -r Launcher/patches package/GardenGate/
           fi
 
           cd package
-          zip -r ../GardenGate.zip .
+          zip -r ../GardenGate.zip GardenGate
           cd ..
 
       - name: Publish release

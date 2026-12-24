@@ -189,6 +189,29 @@ inline bool g_console_allocated = false;
     return static_cast<unsigned>(lvl) >= static_cast<unsigned>(effective_log_level());
 }
 
+[[nodiscard]] inline std::string exe_dir() noexcept
+{
+    char path[MAX_PATH]{};
+    if (GetModuleFileNameA(nullptr, path, MAX_PATH) == 0)
+        return {};
+    std::string dir(path);
+    size_t lastSlash = dir.find_last_of("\\/");
+    if (lastSlash != std::string::npos)
+        dir = dir.substr(0, lastSlash + 1);
+    return dir;
+}
+
+[[nodiscard]] inline bool is_absolute_path(std::string_view path) noexcept
+{
+    if (path.empty())
+        return false;
+    if (path[0] == '\\' || path[0] == '/')
+        return true;
+    if (path.size() >= 2 && path[1] == ':')
+        return true;
+    return false;
+}
+
 [[nodiscard]] inline std::shared_ptr<spdlog::logger> make_logger(std::string_view log_name)
 {
     std::vector<spdlog::sink_ptr> sinks;
@@ -267,8 +290,7 @@ inline void init()
         SetConsoleOutputCP(CP_UTF8);
     }
 
-    // Always create the console sink (on Wine/Linux stdout goes to terminal anyway)
-    // Set WINEDEBUG=-all if you wanna see output this way
+// Enable logging via stdout
     detail::g_console_enabled = true;
 
     // Default to GardenGate.log when GG_LOG is not set.
@@ -278,11 +300,14 @@ inline void init()
         log_name[--log_len] = '\0';
 
     std::string log_path;
+    const std::string dir = detail::exe_dir();
 
     if (log_len == 0)
-        log_path = "GardenGate.log";
-    else
+        log_path = dir + "GardenGate.log";
+    else if (detail::is_absolute_path(log_name))
         log_path = std::string(log_name) + ".log";
+    else
+        log_path = dir + std::string(log_name) + ".log";
 
     detail::g_logger = detail::make_logger(log_path);
 }

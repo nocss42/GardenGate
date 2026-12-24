@@ -62,10 +62,10 @@ Private servers for Plants vs. Zombies Garden Warfare 1, 2 & Battle for Neighbor
 
 ### Third-Party
 Following open-source projects were used:
-
 - [MinHook](https://github.com/TsudaKageyu/minhook)
 - [Kyber](https://github.com/ArmchairDevelopers/Kyber)
 - [Maxima](https://github.com/ArmchairDevelopers/Maxima)
+- [PRoCon](https://github.com/AdKats/Procon-1)
 - [Spdlog](https://github.com/gabime/spdlog)
 - [ImGui](https://github.com/ocornut/imgui)
 - [XDelta](https://en.wikipedia.org/wiki/Xdelta)

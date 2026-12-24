@@ -1,4 +1,28 @@
 # Building
+
+### DepotDownloader CI Setup
+
+For DepotDownloader CI authentication to work, you must first log in locally and download something using DepotDownloader with the `-remember-password` flag. This generates the `account.config` file containing your saved authentication data.
+
+Configure the following repository secrets:
+
+- `STEAM_USERNAME` — your Steam username.
+- `STEAM_CONFIG` — your Base64-encoded `account.config` contents.
+
+Generate the Base64 value with:
+
+#### windows
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes((Get-ChildItem "$env:LOCALAPPDATA\IsolatedStorage\*\*\Url.*\AssemFiles\account.config" | Select-Object -First 1).FullName))
+```
+
+```sh
+# linux
+base64 -w 0 ~/.local/share/IsolatedStorage/*/*/Url.*/AssemFiles/account.config
+```
+
+Copy the command's output and paste it into the `STEAM_CONFIG` secret.
+
 ## Windows
 
 ### DLL

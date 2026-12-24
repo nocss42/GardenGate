@@ -31,12 +31,7 @@ Run the launcher > go to patcher and press apply patch
 ### 2. Downgrade your game
 Run the launcher > go to patcher and press apply patch
 
-### 3. Install the mods in the right order (Only needed if you want stars in gw2)
-Use [this frosty mod manager](https://www.nexusmods.com/masseffectandromeda/mods/1190?tab=files&file_id=6904) instead of the stock one as the stock one doesn't work with wine. Get the mods for gw2 [here](../Mods/gw2/GardenGate.fbpack)
-
-<img src="./Assets/load_order.webp" />
-
-### 4. Launch the game through the launcher
+### 3. Launch the game through the launcher
 
 ### Disclaimer about machines with low ram
 

@@ -8,6 +8,10 @@ EXPOSE 25200/udp
 EXPOSE 27200/tcp
 EXPOSE 27200/udp
 
+# RCON
+EXPOSE 27260/tcp
+EXPOSE 27260/udp
+
 # Env vars
 ENV DEBIAN_FRONTEND=noninteractive
 ENV CARGO_TERM_COLOR=always
@@ -16,15 +20,16 @@ ENV MAXIMA_UMU_GAMEID=umu-gardengate
 ENV GG_CONSOLE=1
 #ENV GG_LOG=Dedicated
 ENV GG_LOG_LEVEL=Debug
+#ENV GG_RCON_PASSWORD=
 ENV MAXIMA_LOG_LEVEL=debug
 ENV MAXIMA_DISABLE_QRC=1
 ENV MAXIMA_FORCE_INSTALL=1
-ENV MAXIMA_UMU_PROTONPATH="/home/maxima/.local/share/Steam/compatibilitytools.d/Proton-CachyOS Latest/"
+ENV MAXIMA_UMU_PROTONPATH=GE-Proton
 #ENV MAXIMA_DISABLE_WINE_VERIFICATION=1
 #ENV MAXIMA_WINE_COMMAND="/usr/bin/wine"
 
 # Proton stuff
-ENV PROTONPATH="/home/maxima/.local/share/Steam/compatibilitytools.d/Proton-CachyOS Latest/"
+ENV PROTONPATH=GE-Proton
 ENV PROTON_ENABLE_WAYLAND=1
 #ENV PROTON_USE_WINED3D=1
 #ENV PROTON_USE_NTSYNC=1
@@ -43,7 +48,6 @@ RUN dpkg --add-architecture i386
 RUN apt-get update && apt-get install -y \
     sudo \
     vim \
-    git \
     btop \
     curl \
     wget \
@@ -84,13 +88,13 @@ RUN curl -L -o /tmp/linux.zip \
     && rm -f /tmp/linux.zip /tmp/maxima-cli /tmp/maxima-bootstrap
 
 # Create user
-RUN useradd -m -s /bin/bash maxima
+RUN useradd -m -s /bin/bash gardengate
 
-# Give maxima sudo without password
-RUN echo "maxima ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/maxima \
- && chmod 0440 /etc/sudoers.d/maxima
+# Give sudo without password
+RUN echo "gardengate ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/gardengate \
+ && chmod 0440 /etc/sudoers.d/gardengate
 
-USER maxima
+USER gardengate
 
 # aliases
 RUN echo "alias btop='btop --force-utf'" >> $HOME/.bashrc
@@ -111,37 +115,25 @@ RUN mkdir -p \
     "$HOME/Games/bfn" \
     "$HOME/Games/bfn_pfx"
 
-# ProtonPlus & proton-CachyOS (steam dlls are generated bc protonplus checks for their existence)
-# ge-proton related issue https://github.com/GloriousEggroll/proton-ge-custom/issues/901
-RUN set -eux; \
-    mkdir -p "$HOME/AppImages" \
-        "$HOME/.local/share/Steam/compatibilitytools.d/"; \
-    touch "$HOME/.local/share/Steam/steamclient.dll" \
-        "$HOME/.local/share/Steam/steamclient64.dll"; \
-    ver="$( \
-        curl -sIL https://github.com/Vysp3r/ProtonPlus/releases/latest \
-        | grep -i '^location:' \
-        | sed -E 's|.*/tag/||' \
-        | tr -d '\r' \
-    )"; \
-    curl -fL -o "$HOME/AppImages/ProtonPlus.AppImage" \
-        "https://github.com/Vysp3r/ProtonPlus/releases/download/${ver}/ProtonPlus-${ver#v}-anylinux-x86_64.AppImage"; \
-    chmod +x "$HOME/AppImages/ProtonPlus.AppImage"; \
-    "$HOME/AppImages/ProtonPlus.AppImage" install steam-system proton-cachyos latest
+# Install GardenGate
+RUN curl -fL https://github.com/nocss42/GardenGate/releases/latest/download/GardenGate.zip \
+      -o "$HOME/Games/GardenGate.zip" \
+    && unzip "$HOME/Games/GardenGate.zip" -d "$HOME/Games" \
+    && rm -f "$HOME/Games/GardenGate.zip"
 
 # Script
-COPY --chown=maxima:maxima --chmod=755 maxima.sh /home/maxima/maxima.sh
+COPY --chown=gardengate:gardengate --chmod=755 maxima.sh /home/gardengate/maxima.sh
 
 # auth.toml
-COPY --chown=maxima:maxima auth.toml /home/maxima/.local/share/maxima/auth.toml
+COPY --chown=gardengate:gardengate auth.toml /home/gardengate/.local/share/maxima/auth.toml
 
 # regedit
-#COPY --chown=maxima:maxima regs/*.reg /home/maxima/
+#COPY --chown=gardengate:gardengate regs/*.reg /home/gardengate/Games
 
 # protonfix
-COPY --chown=maxima:maxima ./localfixes/umu-gardengate.py /home/maxima/.config/protonfixes/localfixes/
+COPY --chown=gardengate:gardengate ./localfixes/umu-gardengate.py /home/gardengate/.config/protonfixes/localfixes/
 
 # init proton/steamrt
 RUN umu-run wineboot -u
 
-WORKDIR /home/maxima/Games
+WORKDIR /home/gardengate/Games

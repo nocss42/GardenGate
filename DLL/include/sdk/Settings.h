@@ -888,6 +888,17 @@ struct SyncedPVZSettings : SystemSettings
     bool ForceExplosionDeath;
     bool UseDefaultCustomization;
 };
+
+struct PersistenceSettings : SystemSettings
+{
+    void* MultiplayerTemplate;
+    void* PointSystemParams;
+    void* RankParams;
+    void* PersistenceConfig;
+    int32_t DurangoGameProgressRankAdjustment;
+    int32_t DurangoGameProgressDivisor;
+    bool CacheUnlocksAndConsumableActivation;
+};
 } // namespace gw2
 
 namespace gw3
