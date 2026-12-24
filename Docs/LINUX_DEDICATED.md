@@ -57,9 +57,9 @@ podman run --replace -it \
 		--device /dev/dri \
 		-p 25200:25200/tcp \
 		-p 25200:25200/udp \
-        -p 27200:27200/tcp \
+    -p 27200:27200/tcp \
 		-p 27200:27200/udp \
-        -p 27260:27260/tcp \
+    -p 27260:27260/tcp \
 		-p 27260:27260/udp \
 		localhost/gardengate:latest \
 		bash
@@ -70,8 +70,8 @@ podman run --replace -it \
 Use these 2 directories when maxima asks you for them
 
 ```
-Game: /home/maxima/Games/gw2
-Wineprefix: /home/maxima/Games/gw2_pfx
+Game: /home/gardengate/Games/gw2
+Wineprefix: /home/gardengate/Games/gw2_pfx
 ```
 
 Install the game via maxima:
