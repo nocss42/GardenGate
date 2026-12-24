@@ -24,12 +24,12 @@ ENV GG_LOG_LEVEL=Debug
 ENV MAXIMA_LOG_LEVEL=debug
 ENV MAXIMA_DISABLE_QRC=1
 ENV MAXIMA_FORCE_INSTALL=1
-ENV MAXIMA_UMU_PROTONPATH="/home/gardengate/.local/share/Steam/compatibilitytools.d/Proton-CachyOS Latest/"
+ENV MAXIMA_UMU_PROTONPATH=GE-Proton
 #ENV MAXIMA_DISABLE_WINE_VERIFICATION=1
 #ENV MAXIMA_WINE_COMMAND="/usr/bin/wine"
 
 # Proton stuff
-ENV PROTONPATH="/home/gardengate/.local/share/Steam/compatibilitytools.d/Proton-CachyOS Latest/"
+ENV PROTONPATH=GE-Proton
 ENV PROTON_ENABLE_WAYLAND=1
 #ENV PROTON_USE_WINED3D=1
 #ENV PROTON_USE_NTSYNC=1
@@ -114,24 +114,6 @@ RUN mkdir -p \
     "$HOME/Games/gw2_pfx" \
     "$HOME/Games/bfn" \
     "$HOME/Games/bfn_pfx"
-
-# ProtonPlus & proton-CachyOS (steam dlls are generated bc protonplus checks for their existence)
-# ge-proton related issue https://github.com/GloriousEggroll/proton-ge-custom/issues/901
-RUN set -eux; \
-    mkdir -p "$HOME/AppImages" \
-        "$HOME/.local/share/Steam/compatibilitytools.d/"; \
-    touch "$HOME/.local/share/Steam/steamclient.dll" \
-        "$HOME/.local/share/Steam/steamclient64.dll"; \
-    ver="$( \
-        curl -sIL https://github.com/Vysp3r/ProtonPlus/releases/latest \
-        | grep -i '^location:' \
-        | sed -E 's|.*/tag/||' \
-        | tr -d '\r' \
-    )"; \
-    curl -fL -o "$HOME/AppImages/ProtonPlus.AppImage" \
-        "https://github.com/Vysp3r/ProtonPlus/releases/download/${ver}/ProtonPlus-${ver#v}-anylinux-x86_64.AppImage"; \
-    chmod +x "$HOME/AppImages/ProtonPlus.AppImage"; \
-    "$HOME/AppImages/ProtonPlus.AppImage" install steam-system proton-cachyos latest
 
 # Script
 COPY --chown=gardengate:gardengate --chmod=755 maxima.sh /home/gardengate/maxima.sh
